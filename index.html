@@ -259,9 +259,19 @@ const CONFIG = {
                             <input type="text" id="reg-name" required placeholder="e.g. Arun Kumar K" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Employee ID / Designation *</label>
-                            <input type="text" id="reg-designation" required placeholder="e.g. Senior Clerk (PEN 45120)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                            <label for="reg-empid" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Employee ID / PEN (optional)</label>
+                            <input type="text" id="reg-empid" maxlength="30" placeholder="e.g. PEN 45120" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
                         </div>
+                    </div>
+
+                    <div class="relative" id="desig-box">
+                        <label for="reg-designation" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Designation *</label>
+                        <div class="relative">
+                            <input type="text" id="reg-designation" required minlength="2" maxlength="100" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="desig-list" aria-autocomplete="list" placeholder="Select, or type to search" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm pr-10">
+                            <button type="button" id="desig-toggle" tabindex="-1" aria-label="Show all designations" class="absolute inset-y-0 right-0 px-4 text-slate-500"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                        </div>
+                        <ul id="desig-list" role="listbox" aria-label="Designations" class="hidden absolute z-20 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white border border-slate-300 rounded-xl shadow-lg py-1 text-sm"></ul>
+                        <p class="text-xs text-slate-500 mt-1">Permanent and temporary staff are both listed. If yours is missing, type it in full.</p>
                     </div>
 
                     <div>
@@ -284,6 +294,13 @@ const CONFIG = {
                         <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Create 4-Digit Login PIN *</label>
                         <input type="password" inputmode="numeric" autocomplete="new-password" id="reg-pin" required pattern="[0-9]{4}" maxlength="4" placeholder="Enter 4 digits" class="w-full sm:w-1/2 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm tracking-widest">
                         <p class="text-xs text-slate-500 mt-1">You will need this PIN along with your Registration ID or Mobile to access your Digital ID.</p>
+                    </div>
+
+                    <div>
+                        <label for="reg-photo" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Photo for ID Card (optional)</label>
+                        <input type="file" id="reg-photo" accept="image/jpeg,image/png,image/webp" class="w-full text-sm text-slate-600 file:mr-3 file:px-4 file:py-2.5 file:rounded-xl file:border-0 file:bg-teal-50 file:text-teal-700 file:font-semibold file:cursor-pointer">
+                        <p class="text-xs text-slate-500 mt-1">A clear face photo. You can crop it after choosing. You can also add it later.</p>
+                        <img id="reg-photo-preview" alt="Chosen photo" class="hidden mt-2 w-24 h-32 object-cover rounded-2xl border-2 border-teal-600">
                     </div>
 
                     <div class="pt-3 flex items-center justify-end gap-3">
@@ -390,6 +407,19 @@ const CONFIG = {
                     </div>
                 </div>
 
+                <!-- Photo upload -->
+                <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="font-bold text-slate-900 text-sm"><i class="fa-solid fa-camera text-teal-600 mr-1.5"></i>ID Card Photo</p>
+                        <p class="text-xs text-slate-500">JPG or PNG. You can crop it, and it is made small automatically.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp" class="hidden" aria-label="Choose a photo">
+                        <button id="photo-btn" onclick="$('photo-input').click()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm">Upload Photo</button>
+                        <button id="photo-remove" onclick="removePhoto()" class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm">Remove</button>
+                    </div>
+                </div>
+
                 <!-- Printable ID Card -->
                 <div id="printable-id-card" class="max-w-sm mx-auto bg-white rounded-3xl shadow-xl border-2 border-teal-600 overflow-hidden">
                     <!-- ID Header -->
@@ -403,6 +433,10 @@ const CONFIG = {
 
                     <!-- ID Body -->
                     <div class="p-6 text-center space-y-4">
+                        <div class="w-24 h-32 mx-auto rounded-2xl border-2 border-teal-600 bg-slate-100 overflow-hidden flex items-center justify-center">
+                            <img id="card-photo" alt="Participant photo" class="hidden w-full h-full object-cover">
+                            <span id="card-photo-empty"><i class="fa-solid fa-user text-4xl text-slate-300"></i></span>
+                        </div>
                         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-mono text-sm font-bold" id="card-reg-id">
                             SMW-MLP-1001
                         </div>
@@ -465,16 +499,18 @@ const CONFIG = {
                 </div>
                 <div>
                     <h2 class="text-xl font-bold text-slate-900">Admin & QR Scanner</h2>
-                    <p class="text-sm text-slate-600 mt-1">Enter the admin password to mark attendance and manage winners.</p>
+                    <p class="text-sm text-slate-600 mt-1">Organisers: enter your mobile number and password.</p>
                     <p data-trial class="inline-block mt-2 text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full">
                         Demo Admin Password: <strong>1234</strong>
                     </p>
                 </div>
                 <form id="admin-pin-form" class="space-y-4">
+                    <input type="tel" id="admin-mobile" inputmode="numeric" autocomplete="username" placeholder="Mobile number" aria-label="Mobile number" class="w-full px-4 py-3 text-center text-lg font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none">
                     <input type="password" id="admin-pin-input" required autocomplete="current-password" placeholder="Admin password" class="w-full px-4 py-3 text-center text-lg font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none">
                     <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all">
                         Unlock Admin Dashboard
                     </button>
+                    <p class="text-xs text-slate-500">Main admin: leave the mobile number empty.</p>
                 </form>
             </div>
 
@@ -486,15 +522,18 @@ const CONFIG = {
                         <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
                             <i class="fa-solid fa-qrcode text-teal-600"></i> Admin Control Center
                         </h2>
-                        <p class="text-xs text-slate-500">Scan QR codes, mark manual attendance, and publish event winners.</p>
+                        <p class="text-xs text-slate-500">Logged in as <strong id="admin-who"></strong></p>
                     </div>
                     <button onclick="lockAdminPanel()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5">
                         <i class="fa-solid fa-lock"></i> Lock Admin
                     </button>
                 </div>
 
+                <!-- Admin menu: shows only what this organiser may use -->
+                <nav id="admin-menu" aria-label="Admin menu" class="flex gap-2 overflow-x-auto no-scrollbar"></nav>
+
                 <!-- QR Scanner + Manual Fallback -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div data-section="gate" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Camera Scanner -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
                         <div class="flex items-center justify-between">
@@ -548,11 +587,11 @@ const CONFIG = {
                 </div>
 
                 <!-- Registered Participants Table -->
-                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div data-section="people" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="px-6 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <h3 class="font-bold text-slate-900">Registered Participants & Attendance <span id="people-count" class="text-xs font-medium text-slate-500"></span></h3>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="search" id="people-search" aria-label="Search participants" placeholder="Name, ID, mobile, office" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500 sm:w-56">
+                            <input type="search" id="people-search" aria-label="Search participants" placeholder="Name, ID, mobile, designation" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500 sm:w-56">
                             <select id="people-event" aria-label="Filter by event" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500 sm:w-44"></select>
                             <button onclick="downloadCsv()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm whitespace-nowrap"><i class="fa-solid fa-file-excel mr-1.5"></i>Excel List (CSV)</button>
                         </div>
@@ -563,7 +602,7 @@ const CONFIG = {
                                 <tr>
                                     <th class="px-5 py-3">Reg. ID</th>
                                     <th class="px-5 py-3">Name</th>
-                                    <th class="px-5 py-3">Office</th>
+                                    <th class="px-5 py-3">Office / Designation</th>
                                     <th class="px-5 py-3">Applied Events</th>
                                     <th class="px-5 py-3">Attendance</th>
                                     <th class="px-5 py-3 text-right">Action</th>
@@ -575,7 +614,7 @@ const CONFIG = {
                 </div>
 
                 <!-- Manage Winners Form -->
-                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                <div data-section="winners" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
                     <h3 class="font-bold text-slate-900 flex items-center gap-2">
                         <i class="fa-solid fa-medal text-amber-500"></i> Manage Event Winners
                     </h3>
@@ -606,7 +645,7 @@ const CONFIG = {
                 </div>
 
                 <!-- Fest settings and event list -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div data-section="settings" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
                         <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-gear text-teal-600"></i> Fest Settings</h3>
                         <form id="settings-form" class="space-y-4">
@@ -625,6 +664,47 @@ const CONFIG = {
                             <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="ev-cat">Category</label><select id="ev-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"><option value="sports">Sports</option><option value="arts">Arts</option></select></div>
                             <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm h-[38px]">+ Add Event</button>
                         </form>
+                    </div>
+                </div>
+
+                <!-- Designations -->
+                <div data-section="designations" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-briefcase text-teal-600"></i> Designations <span id="desig-count" class="text-xs font-medium text-slate-500"></span></h3>
+                    <form id="add-desig-form" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="desig-name">Designation</label><input type="text" id="desig-name" required minlength="2" maxlength="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="desig-group">Group</label><select id="desig-group" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></select></div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm h-[38px]">+ Add Designation</button>
+                    </form>
+                    <div id="desig-unlisted" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+                        <p class="text-sm font-semibold text-amber-800">Typed by participants, not in the list. Click one to fill the form above.</p>
+                        <div id="desig-unlisted-chips" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <input type="search" id="desig-search" aria-label="Search designations" placeholder="Search designations" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500 sm:max-w-xs">
+                    <p class="text-xs text-slate-500">Click a designation to hide it from the registration form, or to show it again.</p>
+                    <div id="desig-admin-list" class="space-y-4 max-h-[28rem] overflow-y-auto"></div>
+                </div>
+
+                <!-- Organiser logins (main admin only) -->
+                <div data-section="admins" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-user-shield text-teal-600"></i> <span id="admin-form-title">Add Admin Login</span></h3>
+                        <form id="admin-form" class="space-y-4">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="adm-name">Name</label><input type="text" id="adm-name" required minlength="2" maxlength="80" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="adm-mobile">Mobile Number</label><input type="tel" id="adm-mobile" required inputmode="numeric" maxlength="16" autocomplete="off" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="adm-pass">Password</label><input type="password" id="adm-pass" minlength="8" maxlength="72" autocomplete="new-password" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                                <p id="adm-pass-hint" class="text-xs text-slate-500 mt-1"></p></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="adm-role">Role</label><select id="adm-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></select></div>
+                            <fieldset class="space-y-2"><legend class="text-xs font-semibold text-slate-600 mb-1">Menu access</legend><div id="adm-perms" class="space-y-2"></div></fieldset>
+                            <label id="adm-active-row" class="hidden items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" id="adm-active" checked class="w-5 h-5 accent-teal-600 rounded"> Login is switched on</label>
+                            <div class="flex gap-2">
+                                <button type="submit" id="adm-save" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm">+ Add Admin</button>
+                                <button type="reset" id="adm-cancel" class="hidden px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-users-gear text-amber-500"></i> Admin Logins</h3>
+                        <div id="admins-list" class="space-y-3"></div>
                     </div>
                 </div>
             </div>
@@ -653,6 +733,28 @@ const CONFIG = {
                 <button onclick="closeModal()" class="w-full py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm">
                     Close
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PHOTO CROP MODAL ==================== -->
+    <div id="crop-modal" role="dialog" aria-modal="true" aria-labelledby="crop-title" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full max-h-full overflow-y-auto p-6 text-center space-y-4">
+            <div>
+                <h3 id="crop-title" class="text-xl font-extrabold text-slate-900">Adjust Your Photo</h3>
+                <p class="text-xs text-slate-600 mt-1">Drag to move. Pinch or use the slider to zoom.</p>
+            </div>
+            <div id="crop-frame" tabindex="0" aria-label="Photo position. Use the arrow keys to move." class="relative mx-auto rounded-2xl border-2 border-teal-600 bg-slate-100 overflow-hidden touch-none select-none cursor-move" style="width:244px;height:324px">
+                <img id="crop-img" alt="" draggable="false" class="absolute left-0 top-0 max-w-none origin-top-left pointer-events-none">
+            </div>
+            <label class="flex items-center gap-3 text-slate-500">
+                <i class="fa-solid fa-magnifying-glass-minus"></i>
+                <input type="range" id="crop-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom" class="w-full accent-teal-600">
+                <i class="fa-solid fa-magnifying-glass-plus"></i>
+            </label>
+            <div class="flex gap-2">
+                <button type="button" id="crop-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm">Cancel</button>
+                <button type="button" id="crop-ok" class="flex-1 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-md">Use Photo</button>
             </div>
         </div>
     </div>
@@ -689,8 +791,15 @@ const CONFIG = {
             locked: 'Too many wrong attempts. Try again in 15 minutes.',
             session: 'Your login has expired. Log in again.',
             admin: 'The admin login has expired. Log in again.',
-            password: 'Incorrect admin password.',
+            password: 'Wrong mobile number or password.',
             notfound: 'Participant ID not found.',
+            denied: 'Your login does not have access to this. Ask the main admin.',
+            exists: 'This designation is already in the list.',
+            admin_form: 'Enter the name, a 10-digit mobile number and at least one menu.',
+            admin_pass: 'The password needs at least 8 characters.',
+            admin_exists: 'Another admin login already uses this mobile number.',
+            photo_type: 'This file could not be opened as a photo. Choose a JPG or PNG.',
+            photo_size: 'The photo is over 100 KB. Choose another photo.',
             network: 'Could not reach the server. Check the internet connection and try again.'
         };
         const fail = r => showToast(ERRORS[r.error] || ERRORS.network, 'error');
@@ -714,6 +823,8 @@ async function call(fn, args = {}) {
 }
 const TRIAL_PASSWORD = '1234';
 const DEMO_PARTICIPANT = { reg_id: 'SMW-MLP-1001', name: 'Anjali Menon', designation: 'Senior Clerk (Demo)', office: 'Joint Director Office, Malappuram', mobile: '9876543210', email: 'anjali.demo@example.gov.in', pin: '1111', events: ['chess', 'light-music', 'photography'], present_at: null, qr: 'trial-demo' };
+// Trial-mode copy of the list in setup.sql. With Supabase connected, the database list is used.
+const DESIGNATIONS = [["General Wing", "Principal Director|Director, LSGD (Rural)|Director, LSGD (Urban)|Additional Director|Joint Director|Secretary to District Panchayat|Deputy Director|Deputy Director (Empowerment)|Assistant Director|Internal Vigilance Officer|Joint Corporation Secretary|Senior Secretary, LSGI|Secretary, LSGI|State Communication Officer|Librarian Grade I and Cultural Officer|System Administrator|Assistant Secretary (HG), LSGI|Assistant Secretary, LSGI|Assistant Communication Officer|Communication Assistant|Head Clerk|Senior Clerk|Clerk|Senior Extension Officer|Extension Officer Grade I|Legal Assistant, LSGD|Confidential Assistant (Selection Grade)|Confidential Assistant (Senior Grade)|Confidential Assistant Grade I|Confidential Assistant Grade II|Fair Copy Superintendent|Typist Selection Grade|Typist Senior Grade|Upper Division Typist|Lower Division Typist|Librarian (Grade II) and Cultural Coordinator|Librarian (Grade III) and Cultural Assistant|Librarian (Grade IV) and Cultural Assistant|Nursery School Teacher|Driver Selection Grade|Driver Senior Grade|Driver Grade I|Driver cum Office Attendant (LMV)|Records Keeper|Binder Grade I|Binder Grade II|Lift Operator|PABX / Telephone Operator|Office Attendant Grade I|Office Attendant Grade II|Ayah"], ["Public Health and Environment Wing", "State Public Health and Environment Officer|Public Health Officer Grade I (Corporation)|Public Health Officer Grade II (Municipality)|Public Health Officer Grade III|T.B. Specialist|Medical Officer (Modern Medicine)|Superintendent (Child Welfare Centre)|Lady Medical Officer|Medical Officer (Ayurveda)|Medical Officer (Homoeopathy)|Veterinary Surgeon|Dental Surgeon|Clean City Manager|Senior Public Health Inspector Grade I|Senior Public Health Inspector Grade II|Public Health Inspector Grade I|Public Health Inspector Grade II|Senior Public Health Promoter|Public Health Promoter|Junior Public Health Nurse Grade I|Junior Public Health Nurse Grade II|Senior Nurse|Nurse|Radiographer|Lab Technician|Lab Assistant|Pharmacist (Modern Medicine)|Pharmacist (Homoeopathy)|Pharmacist (Ayurveda)|Compounder|Nursing Orderly|Maistry|Mazdoor|Cleaner|X-ray Attender|Attender|Attendant|Female Attendant|Lady Attender|Lady Assistant"], ["Engineering Wing (LIDE)", "Chief Engineer|Superintending Engineer|Executive Engineer|Assistant Executive Engineer|Assistant Engineer|Assistant Engineer (Electrical)|Assistant Engineer (Mechanical)|First Grade Overseer|First Grade Draftsman|Second Grade Overseer|Second Grade Draftsman|Third Grade Overseer|Third Grade Draftsman|First Grade Overseer (Electrical)|Second Grade Overseer (Electrical)|Electrician|Foreman|Mechanic Grade I|Mechanic Grade II|Automobile Electrician|Mechanic Assistant|Skilled Worker"], ["Planning Wing", "Chief Town Planner|Additional Chief Town Planner|Senior Town Planner|Town Planner|Deputy Town Planner|Assistant Town Planner|Draftsman Grade I (Planning)|Draftsman Grade II (Planning)|Town Planning Surveyor Grade I|Town Planning Surveyor Grade II|Tracer"], ["Miscellaneous Wing", "Driver Selection Grade (Heavy Duty Vehicle)|Driver Senior Grade (Heavy Duty Vehicle)|Driver Grade I (Heavy Duty Vehicle)|Driver cum Office Attendant (Medium / Heavy Vehicle)|Roller Driver Grade I|Roller Driver Grade II|Tractor Driver|Surveyor Grade I|Surveyor Grade II|Assistant Curator|Artist cum Photographer cum Cinema Operator Grade I|Artist cum Photographer cum Cinema Operator Grade II|Photographer cum Commercial Artist|Artist|Community Organiser|Social Worker|Social Mobiliser|Land Tenure Coordinator|Sergeant|Plumbing Inspector|Meter Inspector|Meter Reader|Data Entry Operator|Welder|Mechanic (Motor Vehicles)|Mechanic|Fitter|Blacksmith|Carpenter cum Blacksmith|Carpenter|Pump Operator|Furnace Operator|Plumber|Park Superintendent|Cook|Library Attender|Gardener|Cleaner (Lorry)|Workshop Cleaner|Chainman"], ["Electricity Wing (Thrissur Corporation)", "Electrical Engineer|Senior Superintendent|Driver Special Grade I|Driver Special Grade II|Sub-Engineer|Senior Assistant|Junior Assistant|Cashier|Overseer (Electricity Wing)|Junior Fair Copy Assistant|Meter Mechanic Grade II|Filter Operator|Lineman Grade I|Lineman Grade II|Electricity Worker|Watchman"], ["Contingent Service", "Full Time Sweeper|Part Time Sweeper|Sanitation Worker|Sweeper cum Sanitation Worker|Sweeper cum Watchman|Sanitation Worker cum Gardener|Night Watchman|Watcher|Nursery School Ayah|Waterman|Engine Operator"], ["Temporary / Contract / Daily Wage", "Technical Assistant|Project Assistant|Accredited Engineer (MGNREGS)|Overseer (MGNREGS)|Accountant cum IT Assistant (MGNREGS)|Clerk (Temporary)|Overseer (Temporary)|Data Entry Operator (Temporary)|Driver (Temporary)|Driver, Haritha Karma Sena Vehicle|Driver, Palliative Ambulance|Driver, BUDS School|Ayah, BUDS School|Palliative Nurse|Sanitation Worker (Temporary)|Sweeper (Temporary)|Hydrologist|Public Health Engineer|Accountant (Special Cadre)|Young Professional (Suchitwa Mission)|Solid Waste Management Engineer (KSWMP)|Deputy District Coordinator (KSWMP)|Financial Management Expert (KSWMP)|Monitoring and Evaluation Expert (KSWMP)|Social Development and Gender Expert (KSWMP)|Social cum Communication Expert (KSWMP)|IEC Expert (KSWMP)"]];
 const DEMO_WINNERS = [
   { event_id: 'chess', first: 'Rajesh Nair (Collectorate, Malappuram)', second: 'Fathima Beevi (JD Office, Malappuram)', third: 'Suresh Babu (RDO Office, Perinthalmanna)' },
   { event_id: 'light-music', first: 'Meera Krishnan (JD Office, Malappuram)', second: 'Abdul Rasheed (Treasury, Manjeri)', third: 'Divya P (Panchayat Directorate)' }
@@ -726,25 +837,44 @@ function trial(fn, a) {
     ['light-music','ലളിതഗാനം','Light Music','arts'],['recitation','കവിതാലാപനം','Recitation','arts'],['essay','ഉപന്യാസ രചന','Essay Writing','arts'],['quiz','ക്വിസ്','Quiz','arts'],['photography','ഫോട്ടോഗ്രഫി','Photography','arts']
   ].map(([id, ml, en, category]) => ({ id, ml, en, category, active: true })) };
   const save = () => local.set('trial', JSON.stringify(d));
-  const pub = p => { const { pin, qr, ...r } = p; return r; }, mine = p => { const { pin, ...r } = p; return r; };
+  const pub = p => { const { pin, qr, photo, ...r } = p; return r; }, mine = p => { const { pin, photo, ...r } = p; return r; };
   const counts = () => ({ total: d.people.length, present: d.people.filter(p => p.present_at).length });
   const byTok = () => d.people.find(p => p.qr === a.p_token), byId = () => d.people.find(p => p.reg_id === a.p_reg_id);
-  if (fn.startsWith('admin_') && fn !== 'admin_login' && a.p_token !== 'trial-admin') return bad('admin');
+  d.admins = d.admins || []; d.desig = d.desig || DESIGNATIONS.flatMap(([grp, names]) => names.split('|').map(name => ({ name, grp, active: true }))).map((x, i) => ({ id: i + 1, ...x }));
+  let who = null;
+  if (a.p_token === 'trial-admin') who = { main: true, name: 'Main Admin', perms: ['gate', 'people', 'delete', 'winners', 'settings'] };
+  else { const x = d.admins.find(x => 'trial-admin-' + x.id === a.p_token && x.active); if (x) who = { main: false, id: x.id, name: x.name, perms: x.perms }; }
+  const may = (...p) => who.main || p.some(x => who.perms.includes(x));
+  const NEED = { admin_mark: ['gate'], admin_photo: ['gate', 'people'], admin_participant: [a.p_action === 'delete' ? 'delete' : 'people'], admin_result: ['winners'], admin_settings: ['settings'], admin_event: ['settings'], admin_designation: ['settings'], admin_save: [], admin_remove: [] };
+  if (fn.startsWith('admin_') && fn !== 'admin_login') { if (!who) return bad('admin'); if (NEED[fn] && !may(...NEED[fn])) return bad('denied'); }
   switch (fn) {
-    case 'info': return { ok: true, ...d, people: undefined };
+    case 'info': return { ok: true, ...d, people: undefined, admins: undefined, desig: undefined };
     case 'register': {
       if (!d.registration_open) return bad('closed');
       if (!/^[6-9]\d{9}$/.test(a.p_mobile) || !/^\d{4}$/.test(a.p_pin) || a.p_name.trim().length < 2) return bad('invalid');
       if (d.people.some(p => p.mobile === a.p_mobile)) return bad('duplicate');
-      const p = { reg_id: 'SMW-MLP-' + d.next++, name: a.p_name.trim(), designation: a.p_designation.trim(), office: a.p_office.trim(), mobile: a.p_mobile, email: a.p_email.trim(), pin: a.p_pin, events: [], present_at: null, qr: 'trial-' + Math.random().toString(36).slice(2) + Date.now().toString(36) };
+      const p = { reg_id: 'SMW-MLP-' + d.next++, name: a.p_name.trim(), designation: a.p_designation.trim(), emp_id: a.p_emp_id.trim(), office: a.p_office.trim(), mobile: a.p_mobile, email: a.p_email.trim(), pin: a.p_pin, events: [], present_at: null, qr: 'trial-' + Math.random().toString(36).slice(2) + Date.now().toString(36) };
       d.people.unshift(p); save(); return { ok: true, token: p.qr, me: mine(p) };
     }
     case 'login': { const k = a.p_identifier.replace(/\s/g, '').toUpperCase(), p = d.people.find(p => (p.mobile === k || p.reg_id === k) && p.pin === a.p_pin); return p ? { ok: true, token: p.qr, me: mine(p) } : bad('login'); }
     case 'me': { const p = byTok(); return p ? { ok: true, me: mine(p) } : bad('session'); }
     case 'set_events': { const p = byTok(); if (!p) return bad('session'); if (!d.registration_open) return bad('closed'); p.events = d.events.filter(e => e.active && a.p_events.includes(e.id)).map(e => e.id); save(); return { ok: true, me: mine(p) }; }
+    case 'photo': { const p = byTok(); return p ? { ok: true, photo: p.photo || null } : bad('session'); }
+    case 'set_photo': { const p = byTok(); if (!p) return bad('session'); p.photo = a.p_photo; save(); return { ok: true }; }
+    case 'admin_photo': return { ok: true, photo: (byId() || {}).photo || null };
     case 'logout': return { ok: true };
-    case 'admin_login': return a.p_password === TRIAL_PASSWORD ? { ok: true, token: 'trial-admin' } : bad('password');
-    case 'admin_data': return { ok: true, counts: counts(), participants: d.people.map(pub) };
+    case 'admin_login': { if (!a.p_mobile) return a.p_password === TRIAL_PASSWORD ? { ok: true, token: 'trial-admin' } : bad('password'); const x = d.admins.find(x => x.mobile === a.p_mobile && x.password === a.p_password && x.active); return x ? { ok: true, token: 'trial-admin-' + x.id } : bad('password'); }
+    case 'designations': return { ok: true, designations: d.desig };
+    case 'admin_designation': if (a.p_id) d.desig.find(x => x.id === a.p_id).active = a.p_active; else { if (d.desig.some(x => x.name.toLowerCase() === a.p_name.toLowerCase())) return bad('exists'); d.desig.push({ id: d.desig.length + 1, name: a.p_name, grp: a.p_group, active: true }); } save(); return { ok: true };
+    case 'admin_save': {
+      if (a.p_name.length < 2 || !/^[6-9]\d{9}$/.test(a.p_mobile) || !a.p_perms.length) return bad('admin_form');
+      if ((!a.p_id || a.p_password) && a.p_password.length < 8) return bad('admin_pass');
+      if (d.admins.some(x => x.mobile === a.p_mobile && x.id !== a.p_id)) return bad('admin_exists');
+      let x = d.admins.find(x => x.id === a.p_id); if (!x) d.admins.push(x = { id: Date.now() });
+      Object.assign(x, { name: a.p_name, mobile: a.p_mobile, perms: a.p_perms, active: a.p_active }); if (a.p_password) x.password = a.p_password; save(); return { ok: true };
+    }
+    case 'admin_remove': d.admins = d.admins.filter(x => x.id !== a.p_id); save(); return { ok: true };
+    case 'admin_data': return { ok: true, who, counts: counts(), participants: may('people', 'delete', 'winners') ? d.people.map(pub) : [], unlisted: [...new Set(d.people.map(p => p.designation).filter(n => !d.desig.some(x => x.name.toLowerCase() === n.toLowerCase())))], admins: who.main ? d.admins.map(({ password, ...x }) => x) : undefined };
     case 'admin_mark': {
       let k = a.p_code.trim().toUpperCase(); if (/^\d+$/.test(k)) k = 'SMW-MLP-' + k;
       const p = d.people.find(p => p.reg_id === k || 'SMW:' + p.qr.toUpperCase() === k); if (!p) return bad('notfound');
@@ -847,6 +977,7 @@ function trial(fn, a) {
             }
 
             // Refresh tab-specific views
+            if (tabName === 'register') loadDesignations();
             if (tabName === 'events') renderEventsTab();
             if (tabName === 'digital-id') { renderDigitalIdTab(); refreshMe(); }
             if (tabName === 'winners') { renderWinnersBoard(); loadInfo().then(renderWinnersBoard); }
@@ -855,11 +986,60 @@ function trial(fn, a) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
+        // ---------- Designation dropdown ----------
+        let designations = [], desigShown = [], desigAt = -1;
+        async function loadDesignations(force) {
+            if (designations.length && !force) return;
+            const r = await call('designations');
+            if (r.ok) designations = r.designations;
+        }
+        // Groups appear in the order they were first added
+        const byGroup = list => { const m = new Map(); for (const d of list) { if (!m.has(d.grp)) m.set(d.grp, []); m.get(d.grp).push(d); } return m; };
+        function openDesig(all) {
+            const list = $('desig-list'), q = all ? '' : val('reg-designation').toLowerCase(), words = q.split(/\s+/);
+            desigShown = []; desigAt = -1;
+            const found = designations.filter(d => d.active && words.every(w => d.name.toLowerCase().includes(w)));
+            list.innerHTML = [...byGroup(found)].map(([g, items]) => `<li role="presentation" class="px-4 pt-3 pb-1 text-[11px] font-bold text-teal-700">${esc(g)}</li>` + items.map(d => { desigShown.push(d.name); return `<li role="option" id="desig-${desigShown.length - 1}" data-i="${desigShown.length - 1}" class="px-4 py-2 cursor-pointer hover:bg-teal-50">${esc(d.name)}</li>`; }).join('')).join('')
+                || `<li role="presentation" class="px-4 py-3 text-slate-500">${designations.length ? 'Not in the list. What you typed will be used.' : 'Type your designation.'}</li>`;
+            list.classList.remove('hidden'); list.scrollTop = 0;
+            $('reg-designation').setAttribute('aria-expanded', 'true');
+        }
+        function closeDesig() {
+            $('desig-list').classList.add('hidden');
+            $('reg-designation').setAttribute('aria-expanded', 'false');
+            $('reg-designation').removeAttribute('aria-activedescendant');
+        }
+        function pickDesig(i) { $('reg-designation').value = desigShown[i]; closeDesig(); }
+        $('reg-designation').addEventListener('focus', async () => { await loadDesignations(); if (document.activeElement === $('reg-designation')) openDesig(!!val('reg-designation')); });
+        $('reg-designation').addEventListener('input', () => openDesig());
+        $('reg-designation').addEventListener('blur', () => setTimeout(closeDesig, 150));
+        $('reg-designation').addEventListener('keydown', e => {
+            const open = !$('desig-list').classList.contains('hidden');
+            if (e.key === 'Escape') return closeDesig();
+            if (e.key === 'Enter' && open && desigAt >= 0) { e.preventDefault(); return pickDesig(desigAt); }
+            if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+            e.preventDefault();
+            if (!open) openDesig(true);
+            if (!desigShown.length) return;
+            const old = $('desig-' + desigAt); if (old) { old.classList.remove('bg-teal-100'); old.removeAttribute('aria-selected'); }
+            desigAt = (desigAt + (e.key === 'ArrowDown' ? 1 : -1) + desigShown.length) % desigShown.length;
+            const now = $('desig-' + desigAt); now.classList.add('bg-teal-100'); now.setAttribute('aria-selected', 'true'); now.scrollIntoView({ block: 'nearest' });
+            $('reg-designation').setAttribute('aria-activedescendant', now.id);
+        });
+        // mousedown keeps the field focused, so the list does not close before the pick
+        $('desig-list').addEventListener('mousedown', e => { e.preventDefault(); });
+        $('desig-list').addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) pickDesig(+li.dataset.i); });
+        $('desig-toggle').addEventListener('mousedown', e => {
+            e.preventDefault();
+            if ($('desig-list').classList.contains('hidden')) { if (document.activeElement === $('reg-designation')) openDesig(true); else $('reg-designation').focus(); } else closeDesig();
+        });
+
         // ---------- Registration ----------
         onSubmit('registration-form', async form => {
-            const r = await call('register', { p_name: val('reg-name'), p_designation: val('reg-designation'), p_office: val('reg-office'), p_mobile: cleanMobile(val('reg-mobile')), p_email: val('reg-email'), p_pin: val('reg-pin') });
+            const r = await call('register', { p_name: val('reg-name'), p_designation: val('reg-designation'), p_office: val('reg-office'), p_mobile: cleanMobile(val('reg-mobile')), p_email: val('reg-email'), p_pin: val('reg-pin'), p_emp_id: val('reg-empid') });
             if (!r.ok) return fail(r);
             setMe(r);
+            if (regPhoto) await savePhoto(regPhoto);
             form.reset();
             $('modal-new-id').textContent = me.reg_id;
             const modal = $('reg-success-modal');
@@ -877,6 +1057,127 @@ function trial(fn, a) {
             closeModal();
             switchTab('digital-id');
         }
+
+        // ---------- ID card photo ----------
+        const PHOTO_LIMIT = 100 * 1024;
+        let photo = null, photoFor = null;   // photo of the person logged in, and whose it is
+
+        // Opens the crop window. Gives back the finished photo, or null if cancelled or unreadable.
+        async function cropPhoto(file) {
+            const W = 240, H = 320, modal = $('crop-modal'), frame = $('crop-frame'), img = $('crop-img'), zoom = $('crop-zoom');
+            const url = URL.createObjectURL(file), back = document.activeElement, off = new AbortController(), on = { signal: off.signal };
+            try {
+                await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+                const w = img.naturalWidth, h = img.naturalHeight, base = Math.max(W / w, H / h);
+                let s = base, x = (W - w * s) / 2, y = (H - h * s) * 0.3;
+                const draw = () => {
+                    x = Math.min(0, Math.max(W - w * s, x)); y = Math.min(0, Math.max(H - h * s, y));
+                    img.style.transform = `translate(${x}px, ${y}px) scale(${s})`; zoom.value = s / base;
+                };
+                // Zooms while keeping the point (px, py) of the frame still
+                const zoomTo = (n, px = W / 2, py = H / 2) => { n = Math.min(base * 4, Math.max(base, n)); x = px - (px - x) * n / s; y = py - (py - y) * n / s; s = n; draw(); };
+                draw();
+                modal.classList.remove('hidden'); modal.classList.add('flex'); frame.focus();
+
+                const fingers = new Map();
+                const spot = e => { const b = frame.getBoundingClientRect(); return { x: e.clientX - b.left - 2, y: e.clientY - b.top - 2 }; };
+                frame.addEventListener('pointerdown', e => { frame.setPointerCapture(e.pointerId); fingers.set(e.pointerId, spot(e)); }, on);
+                for (const t of ['pointerup', 'pointercancel']) frame.addEventListener(t, e => fingers.delete(e.pointerId), on);
+                frame.addEventListener('pointermove', e => {
+                    const from = fingers.get(e.pointerId), to = spot(e);
+                    if (!from) return;
+                    const other = [...fingers].find(([id]) => id !== e.pointerId);
+                    if (other) {
+                        const o = other[1], d = Math.hypot(from.x - o.x, from.y - o.y);
+                        if (d > 0) zoomTo(s * Math.hypot(to.x - o.x, to.y - o.y) / d, o.x, o.y);
+                    } else { x += to.x - from.x; y += to.y - from.y; draw(); }
+                    fingers.set(e.pointerId, to);
+                }, on);
+                frame.addEventListener('wheel', e => { e.preventDefault(); const p = spot(e); zoomTo(s * (e.deltaY < 0 ? 1.08 : 1 / 1.08), p.x, p.y); }, { passive: false, signal: off.signal });
+                zoom.addEventListener('input', () => zoomTo(base * zoom.value), on);
+                frame.addEventListener('keydown', e => {
+                    const k = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+                    if (k) { e.preventDefault(); x += k[0]; y += k[1]; draw(); }
+                }, on);
+
+                const use = await new Promise(done => {
+                    $('crop-ok').addEventListener('click', () => done(true), on);
+                    $('crop-cancel').addEventListener('click', () => done(false), on);
+                    document.addEventListener('keydown', e => { if (e.key === 'Escape') done(false); }, on);
+                });
+                return use ? await smallJpeg(img, -x / s, -y / s, W / s, H / s) : null;
+            } catch (_) { fail({ error: 'photo_type' }); return null; }
+            finally {
+                off.abort(); modal.classList.add('hidden'); modal.classList.remove('flex');
+                img.removeAttribute('src'); URL.revokeObjectURL(url); if (back) back.focus();
+            }
+        }
+
+        // 360 x 480 is sharp on phones and in print. Quality drops only as far as needed to
+        // reach about 35 KB, and never below 0.68 unless the 100 KB limit itself demands it.
+        async function smallJpeg(img, sx, sy, sw, sh) {
+            const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; return [c, g]; };
+            // Shrink in halves, which keeps faces crisper than one big jump
+            let w = 360; while (w * 2 <= sw && w < 1440) w *= 2;
+            let [c, g] = canvas(w, w * 4 / 3); g.drawImage(img, sx, sy, sw, sh, 0, 0, c.width, c.height);
+            while (c.width > 360) { const [c2, g2] = canvas(c.width / 2, c.height / 2); g2.drawImage(c, 0, 0, c2.width, c2.height); c = c2; }
+            const jpeg = q => new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(), 'image/jpeg', q));
+            let blob;
+            for (const q of [0.82, 0.75, 0.68]) { blob = await jpeg(q); if (blob.size <= 35 * 1024) break; }
+            for (let q = 0.6; blob.size > PHOTO_LIMIT && q > 0.1; q -= 0.1) blob = await jpeg(q);
+            return new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = no; f.readAsDataURL(blob); });
+        }
+        async function savePhoto(data) {
+            const r = await call('set_photo', { p_token: local.get('token'), p_photo: data });
+            if (!r.ok) { fail(r); return false; }
+            photo = data; photoFor = me && me.reg_id; renderPhoto();
+            return true;
+        }
+        async function removePhoto() {
+            if (!confirm('Remove the photo from your ID card?')) return;
+            const r = await call('set_photo', { p_token: local.get('token'), p_photo: null });
+            if (!r.ok) return fail(r);
+            photo = null; renderPhoto(); showToast('Photo removed.', 'info');
+        }
+        async function loadPhoto() {
+            const id = me.reg_id;
+            if (photoFor === id) return renderPhoto();
+            photo = null; renderPhoto();
+            const r = await call('photo', { p_token: local.get('token') });
+            if (r.ok && me && me.reg_id === id && photoFor !== id) { photo = r.photo; photoFor = id; renderPhoto(); }
+        }
+        function renderPhoto() {
+            const img = $('card-photo');
+            if (photo) img.src = photo; else img.removeAttribute('src');
+            img.classList.toggle('hidden', !photo);
+            $('card-photo-empty').classList.toggle('hidden', !!photo);
+            $('photo-remove').classList.toggle('hidden', !photo);
+            $('photo-btn').textContent = photo ? 'Change Photo' : 'Upload Photo';
+        }
+        $('photo-input').addEventListener('change', async e => {
+            const file = e.target.files[0], btn = $('photo-btn');
+            e.target.value = '';
+            if (!file) return;
+            const data = await cropPhoto(file);
+            if (!data) return;
+            btn.disabled = true; btn.textContent = 'Uploading...';
+            try { if (await savePhoto(data)) showToast(`Photo saved to your ID card (${Math.ceil(data.length * 0.75 / 1024)} KB).`); } finally { btn.disabled = false; renderPhoto(); }
+        });
+
+        // Registration form: crop now, upload once the ID number exists
+        let regPhoto = null;
+        function setRegPhoto(data) {
+            regPhoto = data;
+            const img = $('reg-photo-preview');
+            if (data) img.src = data; else { img.removeAttribute('src'); $('reg-photo').value = ''; }
+            img.classList.toggle('hidden', !data);
+        }
+        $('reg-photo').addEventListener('change', async e => {
+            const file = e.target.files[0];
+            setRegPhoto(file ? await cropPhoto(file) : null);
+        });
+
+        $('registration-form').addEventListener('reset', () => setRegPhoto(null));
 
         // ---------- Login & Digital ID Card ----------
         async function login(identifier, pin) {
@@ -902,7 +1203,7 @@ function trial(fn, a) {
 
         async function logoutParticipant() {
             const token = local.get('token');
-            local.set('token', null); me = null;
+            local.set('token', null); me = null; photo = photoFor = null;
             renderDigitalIdTab();
             showToast('Logged out successfully.', 'info');
             await call('logout', { p_token: token });
@@ -921,6 +1222,7 @@ function trial(fn, a) {
 
             loginView.classList.add('hidden');
             idView.classList.remove('hidden');
+            loadPhoto();
 
             document.getElementById('card-reg-id').textContent = user.reg_id;
             document.getElementById('card-name').textContent = user.name;
@@ -976,15 +1278,17 @@ function trial(fn, a) {
             const add = (text, font, color, h) => wrap(text, font).forEach(t => lines.push([t, font, color, h]));
             add(me.name, `700 44px ${F}`, '#0f172a', 58); add(me.designation, `600 27px ${F}`, '#0f766e', 40); add(me.office, `400 27px ${F}`, '#64748b', 40);
             const evs = me.events.length ? wrap(me.events.map(evName).join(', '), `600 27px ${F}`) : [];
-            c.width = W; c.height = 240 + 110 + lines.reduce((a, l) => a + l[3], 0) + 470 + (evs.length ? 50 + evs.length * 40 : 0) + 80;
+            c.width = W; const pic = photo && $('card-photo').complete ? $('card-photo') : null, top = pic ? 330 : 0;
+            c.height = 240 + top + 110 + lines.reduce((a, l) => a + l[3], 0) + 470 + (evs.length ? 50 + evs.length * 40 : 0) + 80;
             g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height);
             const grad = g.createLinearGradient(0, 0, W, 240); grad.addColorStop(0, '#0f172a'); grad.addColorStop(.5, '#115e59'); grad.addColorStop(1, '#0f766e');
             g.fillStyle = grad; g.fillRect(0, 0, W, 240);
             g.textAlign = 'center';
             const put = (t, y, font, color) => { g.font = font; g.fillStyle = color; g.fillText(t, W / 2, y, 660); };
             put('സമന്വയം', 90, `700 58px ${F}`, '#99f6e4'); put('SAMANWAYAM', 145, `700 36px ${F}`, '#fff'); put('Joint Director Office, Malappuram', 195, `400 25px ${F}`, '#ccfbf1');
-            put(me.reg_id, 310, `700 40px ${F}`, '#0f172a');
-            let y = 385; for (const [t, f, col, h] of lines) { put(t, y, f, col); y += h; }
+            if (pic) { g.drawImage(pic, (W - 225) / 2, 270, 225, 300); g.strokeStyle = '#0d9488'; g.lineWidth = 5; g.strokeRect((W - 225) / 2, 270, 225, 300); }
+            put(me.reg_id, 310 + top, `700 40px ${F}`, '#0f172a');
+            let y = 385 + top; for (const [t, f, col, h] of lines) { put(t, y, f, col); y += h; }
             g.imageSmoothingEnabled = false; g.drawImage(qr, (W - 390) / 2, y, 390, 390); y += 450;
             if (evs.length) { put('Registered Events', y, `600 22px ${F}`, '#64748b'); y += 42; evs.forEach(t => { put(t, y, `600 27px ${F}`, '#115e59'); y += 40; }); }
             g.fillStyle = '#f1f5f9'; g.fillRect(0, c.height - 70, W, 70);
@@ -1100,13 +1404,47 @@ function trial(fn, a) {
 
         // ---------- Admin Panel & QR Scanner ----------
         const adminCall = (fn, args = {}) => call(fn, { p_token: session.get('admin'), ...args });
+        const PERMS = {
+            gate: ['Attendance', 'Scan QR codes and mark people present'],
+            people: ['Participants', 'See everyone, undo attendance, give a new PIN, download Excel'],
+            delete: ['Delete registrations', 'Also needs Participants. Cannot be undone.'],
+            winners: ['Winners', 'Publish, edit and remove results'],
+            settings: ['Settings', 'Date, venue, events, designations, open or close registration']
+        };
+        const ROLES = {
+            gate: ['Gate Staff', ['gate']],
+            office: ['Office Staff', ['gate', 'people']],
+            results: ['Results Team', ['winners']],
+            full: ['Full Access', ['gate', 'people', 'delete', 'winners', 'settings']],
+            custom: ['Custom', null]
+        };
+        // Menu: section, label, icon, permission it needs
+        const ADMIN_MENU = [
+            ['gate', 'Attendance', 'fa-qrcode', 'gate'], ['people', 'Participants', 'fa-users', 'people'], ['winners', 'Winners', 'fa-medal', 'winners'],
+            ['settings', 'Settings', 'fa-gear', 'settings'], ['designations', 'Designations', 'fa-briefcase', 'settings'], ['admins', 'Admin Logins', 'fa-user-shield', 'main']
+        ];
+        const can = perm => !!adminData && (adminData.who.main || adminData.who.perms.includes(perm));
+        let adminSection = 'gate';
+
         function showAdmin(unlocked) {
             $('admin-lock-screen').classList.toggle('hidden', unlocked);
             $('admin-dashboard').classList.toggle('hidden', !unlocked);
         }
+        function showSection(name) {
+            const menu = ADMIN_MENU.filter(m => can(m[3]));
+            adminSection = menu.some(m => m[0] === name) ? name : (menu[0] || [''])[0];
+            if (adminSection !== 'gate') stopQRScanner();
+            document.querySelectorAll('[data-section]').forEach(el => el.classList.toggle('hidden', el.dataset.section !== adminSection));
+            $('admin-who').textContent = adminData.who.name;
+            $('admin-menu').innerHTML = menu.map(([k, label, icon]) => `<button data-menu="${k}" ${k === adminSection ? 'aria-current="page"' : ''} class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap border ${k === adminSection ? 'bg-slate-900 border-slate-900 text-white' : 'bg-white border-slate-200 text-slate-700 hover:border-teal-300'}"><i class="fa-solid ${icon} mr-1.5"></i>${label}</button>`).join('')
+                || '<p class="text-sm text-slate-600">No menu has been given to this login. Ask the main admin.</p>';
+        }
+        $('admin-menu').addEventListener('click', e => { const b = e.target.closest('[data-menu]'); if (b) showSection(b.dataset.menu); });
+
         function adminFail(r) {
             if (r.error === 'admin') { session.set('admin', null); adminData = null; stopQRScanner(); showAdmin(false); }
             fail(r);
+            if (r.error === 'denied') refreshAdmin();
         }
         async function openAdmin() {
             if (!session.get('admin')) return showAdmin(false);
@@ -1118,7 +1456,10 @@ function trial(fn, a) {
         async function refreshAdmin() {
             const r = await adminCall('admin_data');
             if (!r.ok) { adminFail(r); return false; }
-            adminData = r; renderAdminDashboard(); return true;
+            adminData = r;
+            if (can('settings')) await loadDesignations(true);
+            if (!adminData) return false;
+            renderAdminDashboard(); showSection(adminSection); return true;
         }
         // Saves an admin change, then reloads what everyone sees
         async function adminSave(fn, args, message) {
@@ -1128,12 +1469,13 @@ function trial(fn, a) {
         }
 
         onSubmit('admin-pin-form', async form => {
-            const r = await call('admin_login', { p_password: $('admin-pin-input').value });
-            form.reset();
+            const r = await call('admin_login', { p_password: $('admin-pin-input').value, p_mobile: cleanMobile(val('admin-mobile')) });
+            $('admin-pin-input').value = '';
             if (!r.ok) return fail(r);
-            session.set('admin', r.token);
+            form.reset();
+            session.set('admin', r.token); adminSection = 'gate';
             await openAdmin();
-            showToast('Admin Panel Unlocked.');
+            if (adminData) showToast(`Welcome, ${adminData.who.name}.`);
         });
 
         async function lockAdminPanel() {
@@ -1145,6 +1487,7 @@ function trial(fn, a) {
 
         async function markAttendance(code) {
             const box = $('attendance-result-box');
+            box.dataset.scan = '';
             const r = await adminCall('admin_mark', { p_code: code });
             if (!r.ok) {
                 if (r.error === 'admin') return adminFail(r);
@@ -1153,7 +1496,7 @@ function trial(fn, a) {
                 return fail(r);
             }
             const p = r.participant, i = adminData.participants.findIndex(x => x.reg_id === p.reg_id);
-            if (i < 0) adminData.participants.unshift(p); else adminData.participants[i] = p;
+            if (i >= 0) adminData.participants[i] = { ...adminData.participants[i], ...p };
             adminData.counts = r.counts;
             const who = `<strong>${esc(p.name)}</strong> (${esc(p.reg_id)}), ${esc(p.office)}`;
             if (r.already) {
@@ -1167,6 +1510,13 @@ function trial(fn, a) {
             }
             if (navigator.vibrate) navigator.vibrate(r.already ? [80, 60, 80] : 120);
             renderStats(); renderParticipants();
+            const shot = box.dataset.scan = String(Date.now());
+            adminCall('admin_photo', { p_reg_id: p.reg_id }).then(x => {
+                if (!x.ok || !x.photo || box.dataset.scan !== shot) return;
+                const img = document.createElement('img');
+                img.src = x.photo; img.alt = `Photo of ${p.name}`; img.className = 'w-24 h-32 object-cover rounded-xl border border-slate-300 mb-2';
+                box.prepend(img);
+            });
         }
         onSubmit('manual-attendance-form', async form => { const id = val('manual-id-input'); form.reset(); await markAttendance(id); });
 
@@ -1229,17 +1579,18 @@ function trial(fn, a) {
         }
         function filteredParticipants() {
             const q = val('people-search').toLowerCase(), ev = $('people-event').value;
-            return adminData.participants.filter(p => (!ev || p.events.includes(ev)) && (!q || [p.name, p.reg_id, p.mobile, p.office].join(' ').toLowerCase().includes(q)));
+            return adminData.participants.filter(p => (!ev || p.events.includes(ev)) && (!q || [p.name, p.reg_id, p.mobile, p.office, p.designation, p.emp_id].join(' ').toLowerCase().includes(q)));
         }
         function renderParticipants() {
             const list = filteredParticipants(), max = 200;
             $('people-count').textContent = `(${list.length}${list.length > max ? `, first ${max} shown` : ''})`;
+            if (!can('people')) return;
             const btn = (p, action, label, color) => `<button data-person="${esc(p.reg_id)}" data-action="${action}" class="px-3 py-1 rounded-lg ${color} text-xs font-semibold transition-colors">${label}</button>`;
             const grey = 'bg-slate-100 hover:bg-slate-200 text-slate-700';
             $('admin-participants-tbody').innerHTML = list.slice(0, max).map(p => `
                 <tr class="hover:bg-slate-50">
                     <td class="px-5 py-3 font-mono font-bold text-xs text-slate-800 whitespace-nowrap">${esc(p.reg_id)}</td>
-                    <td class="px-5 py-3 font-semibold text-slate-900">${esc(p.name)}<br><span class="text-[11px] font-normal text-slate-500">${esc(p.mobile)}</span></td>
+                    <td class="px-5 py-3 font-semibold text-slate-900">${esc(p.name)}<br><span class="text-[11px] font-normal text-slate-500">${esc(p.mobile)}${p.emp_id ? '<br>' + esc(p.emp_id) : ''}</span></td>
                     <td class="px-5 py-3 text-xs text-slate-600">${esc(p.office)}<br><span class="text-[11px] text-slate-500">${esc(p.designation)}</span></td>
                     <td class="px-5 py-3 text-xs text-slate-600">${p.events.length ? p.events.map(e => esc(evName(e))).join(', ') : '<span class="italic text-slate-400">None</span>'}</td>
                     <td class="px-5 py-3 whitespace-nowrap">
@@ -1248,9 +1599,9 @@ function trial(fn, a) {
                             : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Pending</span>`}
                     </td>
                     <td class="px-5 py-3 text-right whitespace-nowrap space-x-1">
-                        ${p.present_at ? btn(p, 'unmark', 'Undo', grey) : btn(p, 'mark', 'Mark Present', 'bg-slate-900 hover:bg-teal-600 text-white')}
+                        ${p.present_at ? btn(p, 'unmark', 'Undo', grey) : can('gate') ? btn(p, 'mark', 'Mark Present', 'bg-slate-900 hover:bg-teal-600 text-white') : ''}
                         ${btn(p, 'reset_pin', 'New PIN', grey)}
-                        ${btn(p, 'delete', 'Delete', 'bg-rose-50 hover:bg-rose-100 text-rose-700')}
+                        ${can('delete') ? btn(p, 'delete', 'Delete', 'bg-rose-50 hover:bg-rose-100 text-rose-700') : ''}
                     </td>
                 </tr>
             `).join('') || '<tr><td colspan="6" class="px-5 py-8 text-center text-sm text-slate-500">No participants found.</td></tr>';
@@ -1275,7 +1626,7 @@ function trial(fn, a) {
 
         function downloadCsv() {
             const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
-            const rows = [['Registration ID', 'Name', 'Designation', 'Office', 'Mobile', 'Email', 'Events', 'Attendance'], ...filteredParticipants().map(p => [p.reg_id, p.name, p.designation, p.office, p.mobile, p.email, p.events.map(evName).join(', '), p.present_at ? new Date(p.present_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''])];
+            const rows = [['Registration ID', 'Name', 'Designation', 'Employee ID', 'Office', 'Mobile', 'Email', 'Events', 'Attendance'], ...filteredParticipants().map(p => [p.reg_id, p.name, p.designation, p.emp_id, p.office, p.mobile, p.email, p.events.map(evName).join(', '), p.present_at ? new Date(p.present_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''])];
             saveFile(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }), `samanwayam-${$('people-event').value || 'all'}.csv`);
         }
 
@@ -1284,7 +1635,7 @@ function trial(fn, a) {
             const options = info.events.map(ev => `<option value="${esc(ev.id)}">${esc(ev.en)} (${CATEGORY[ev.category]})</option>`).join('');
             keep('people-event', '<option value="">All events</option>' + options);
             keep('winner-event', options);
-            renderStats(); renderParticipants(); renderWinnerNames();
+            renderStats(); renderParticipants(); renderWinnerNames(); renderDesignations(); renderAdmins();
 
             $('admin-winners-list').innerHTML = info.results.map(w => `
                 <div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 bg-slate-50">
@@ -1330,6 +1681,83 @@ function trial(fn, a) {
         $('admin-events-list').addEventListener('click', e => {
             const b = e.target.closest('[data-event]');
             if (b) adminSave('admin_event', { p_id: b.dataset.event, p_ml: null, p_en: null, p_category: null, p_active: !evOf(b.dataset.event).active }, 'Event list updated.');
+        });
+
+        // ---------- Designations (admin) ----------
+        function renderDesignations() {
+            if (!can('settings')) return;
+            const q = val('desig-search').toLowerCase(), group = $('desig-group'), keep = group.value;
+            group.innerHTML = [...byGroup(designations).keys()].map(g => `<option>${esc(g)}</option>`).join('');
+            if (keep) group.value = keep;
+            $('desig-count').textContent = `(${designations.filter(d => d.active).length} shown to participants)`;
+            $('desig-admin-list').innerHTML = [...byGroup(designations.filter(d => d.name.toLowerCase().includes(q)))].map(([g, items]) => `<div><p class="text-xs font-bold text-teal-700 mb-2">${esc(g)}</p><div class="flex flex-wrap gap-2">${items.map(d => `<button data-desig="${d.id}" aria-pressed="${d.active}" title="${d.active ? 'Click to hide' : 'Click to show'}" class="px-3 py-1 rounded-full border text-xs font-semibold ${d.active ? 'bg-teal-50 border-teal-200 text-teal-800' : 'bg-white border-slate-300 text-slate-500 line-through'}">${esc(d.name)}</button>`).join('')}</div></div>`).join('') || '<p class="text-sm text-slate-500">Nothing found.</p>';
+            const extra = adminData.unlisted || [];
+            $('desig-unlisted').classList.toggle('hidden', !extra.length);
+            $('desig-unlisted-chips').innerHTML = extra.map(d => `<button data-unlisted="${esc(d)}" class="px-3 py-1 rounded-full bg-white border border-amber-300 text-amber-900 text-xs font-semibold">${esc(d)}</button>`).join('');
+        }
+        $('desig-search').addEventListener('input', renderDesignations);
+        $('desig-unlisted-chips').addEventListener('click', e => { const b = e.target.closest('[data-unlisted]'); if (b) { $('desig-name').value = b.dataset.unlisted; $('desig-group').focus(); } });
+        $('desig-admin-list').addEventListener('click', e => {
+            const b = e.target.closest('[data-desig]');
+            if (b) adminSave('admin_designation', { p_id: +b.dataset.desig, p_name: null, p_group: null, p_active: !designations.find(d => d.id === +b.dataset.desig).active }, 'Designation list updated.');
+        });
+        onSubmit('add-desig-form', async () => {
+            const name = val('desig-name');
+            if (await adminSave('admin_designation', { p_id: null, p_name: name, p_group: $('desig-group').value, p_active: true }, `Added ${name}.`)) $('desig-name').value = '';
+        });
+
+        // ---------- Admin logins (main admin only) ----------
+        let editingAdmin = null;
+        $('adm-role').innerHTML = Object.entries(ROLES).map(([k, [name]]) => `<option value="${k}">${name}</option>`).join('');
+        $('adm-perms').innerHTML = Object.entries(PERMS).map(([k, [name, hint]]) => `<label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="adm-perm" value="${k}" class="mt-0.5 w-5 h-5 shrink-0 accent-teal-600 rounded"><span><strong>${name}</strong><br><span class="text-xs text-slate-500">${hint}</span></span></label>`).join('');
+        const permBoxes = [...document.querySelectorAll('[name=adm-perm]')];
+        const ticked = () => permBoxes.filter(b => b.checked).map(b => b.value);
+        const roleOf = perms => (Object.entries(ROLES).find(([, r]) => r[1] && r[1].length === perms.length && r[1].every(p => perms.includes(p))) || ['custom'])[0];
+        const tick = perms => permBoxes.forEach(b => b.checked = perms.includes(b.value));
+        $('adm-role').addEventListener('change', () => { const p = ROLES[$('adm-role').value][1]; if (p) tick(p); });
+        $('adm-perms').addEventListener('change', e => {
+            // Deleting happens in the participants list, so the two go together
+            const box = v => permBoxes.find(b => b.value === v);
+            if (e.target.value === 'delete' && e.target.checked) box('people').checked = true;
+            if (e.target.value === 'people' && !e.target.checked) box('delete').checked = false;
+            $('adm-role').value = roleOf(ticked());
+        });
+        function setAdminForm(a) {
+            editingAdmin = a;
+            $('adm-name').value = a ? a.name : ''; $('adm-mobile').value = a ? a.mobile : ''; $('adm-pass').value = '';
+            $('adm-pass').required = !a; $('adm-active').checked = a ? a.active : true;
+            tick(a ? a.perms : ['gate']); $('adm-role').value = roleOf(ticked());
+            $('admin-form-title').textContent = a ? 'Edit Admin Login' : 'Add Admin Login';
+            $('adm-save').textContent = a ? 'Save Changes' : '+ Add Admin';
+            $('adm-pass-hint').textContent = a ? 'Leave empty to keep the current password.' : 'At least 8 characters. Tell it to the person yourself; it cannot be seen again.';
+            $('adm-cancel').classList.toggle('hidden', !a);
+            $('adm-active-row').classList.toggle('hidden', !a); $('adm-active-row').classList.toggle('flex', !!a);
+        }
+        $('admin-form').addEventListener('reset', e => { e.preventDefault(); setAdminForm(null); });
+        setAdminForm(null);
+        onSubmit('admin-form', async () => {
+            const a = editingAdmin;
+            if (await adminSave('admin_save', { p_id: a ? a.id : null, p_name: val('adm-name'), p_mobile: cleanMobile(val('adm-mobile')), p_password: $('adm-pass').value, p_perms: ticked(), p_active: $('adm-active').checked }, a ? 'Changes saved.' : 'Admin login added.')) setAdminForm(null);
+        });
+        function renderAdmins() {
+            $('admins-list').innerHTML = (adminData.admins || []).map(a => `
+                <div class="border border-slate-200 rounded-xl p-3 bg-slate-50 flex items-start justify-between gap-2">
+                    <div class="text-xs space-y-1 min-w-0">
+                        <p class="font-bold text-slate-900 text-sm">${esc(a.name)} ${a.active ? '' : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 text-[11px]">Switched off</span>'}</p>
+                        <p class="text-slate-600">${esc(a.mobile)}, ${ROLES[roleOf(a.perms)][0]}</p>
+                        <p class="text-slate-500">${a.perms.map(p => PERMS[p][0]).join(', ')}</p>
+                    </div>
+                    <div class="flex shrink-0">
+                        <button data-admin="${a.id}" data-action="edit" class="text-teal-700 hover:text-teal-900 p-2" aria-label="Edit ${esc(a.name)}"><i class="fa-solid fa-pen"></i></button>
+                        <button data-admin="${a.id}" data-action="remove" class="text-rose-600 hover:text-rose-800 p-2" aria-label="Remove ${esc(a.name)}"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>`).join('') || '<p class="text-sm text-slate-500">Only the main admin can log in now. Add a login for each organiser.</p>';
+        }
+        $('admins-list').addEventListener('click', async e => {
+            const b = e.target.closest('[data-admin]'); if (!b) return;
+            const a = adminData.admins.find(x => x.id === +b.dataset.admin);
+            if (b.dataset.action === 'edit') { setAdminForm(a); $('adm-name').focus(); return; }
+            if (confirm(`Remove the login of ${a.name} (${a.mobile})?`) && await adminSave('admin_remove', { p_id: a.id }, 'Admin login removed.') && editingAdmin && editingAdmin.id === a.id) setAdminForm(null);
         });
 
         // ---------- Initialize App ----------
