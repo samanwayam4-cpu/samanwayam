@@ -259,9 +259,9 @@ const CONFIG = {
                             <input type="text" id="reg-name" required placeholder="e.g. Arun Kumar K" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
                         </div>
                         <div>
-                            <label for="reg-empid" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Employee ID / PEN *</label>
-                            <input type="text" id="reg-empid" required minlength="2" maxlength="30" placeholder="e.g. PEN 45120" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
-                            <p class="text-xs text-slate-500 mt-1">Temporary staff without a number: enter NIL.</p>
+                            <label for="reg-empid" class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Employee ID / PEN</label>
+                            <input type="text" id="reg-empid" maxlength="30" placeholder="e.g. PEN 45120" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                            <p class="text-xs font-semibold text-rose-600 mt-1">Temporary staff: leave this blank.</p>
                         </div>
                     </div>
 
@@ -901,7 +901,7 @@ const CONFIG = {
             programme_exists: 'A programme with this name already exists.',
             closed: 'Registration is closed.',
             events_closed: 'Event applications are closed.',
-            invalid: 'Fill in every field. Mobile needs 10 digits and the PIN 4 digits.',
+            invalid: 'Fill in every field marked *. Mobile needs 10 digits and the PIN 4 digits.',
             duplicate: 'This mobile number is already registered. Log in from the Digital ID tab.',
             login: 'Wrong Registration ID/Mobile or PIN. Forgot the PIN? Ask the organisers to reset it.',
             locked: 'Too many wrong attempts. Try again in 15 minutes.',
@@ -998,7 +998,7 @@ function trial(fn, a) {
     case 'register': {
       if (!d.registration_open) return bad('closed');
       if (!/^[6-9]\d{9}$/.test(a.p_mobile) || !/^\d{4}$/.test(a.p_pin) || a.p_name.trim().length < 2) return bad('invalid');
-      if (a.p_emp_id.length < 2) return bad('invalid'); if (!a.p_photo) return bad('photo_missing');
+      if (!a.p_photo) return bad('photo_missing');
       if (d.people.some(p => p.mobile === a.p_mobile)) return bad('duplicate');
       const p = { reg_id: 'SMW-MLP-' + d.next++, name: a.p_name.trim(), designation: a.p_designation.trim(), emp_id: a.p_emp_id.trim(), photo: a.p_photo, block: a.p_block, unit: a.p_unit, office: a.p_office.trim(), mobile: a.p_mobile, email: a.p_email.trim(), pin: a.p_pin, events: [], attendance: [], qr: 'trial-' + Math.random().toString(36).slice(2) + Date.now().toString(36) };
       d.people.unshift(p); save(); return { ok: true, token: p.qr, me: mine(p) };
