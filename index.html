@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>സമന്വയം | SAMANWAYAM — Joint Director Office, Malappuram</title>
+
+<script>
+/* ============ ഇവിടെ മാത്രം മാറ്റിയാൽ മതി (edit only here) ============
+   Supabase > Project Settings > API Keys-ൽ നിന്ന് Project URL-ഉം publishable (anon) key-യും എടുക്കുക.
+   secret / service_role key ഒരിക്കലും ഇവിടെ ഇടരുത്.
+   രണ്ടും ഒഴിച്ചിട്ടാൽ സൈറ്റ് "പരീക്ഷണ മോഡിൽ" പ്രവർത്തിക്കും: വിവരങ്ങൾ ആ ഫോണിൽ മാത്രം. */
+const CONFIG = {
+  SUPABASE_URL: '',
+  SUPABASE_KEY: ''
+};
+</script>
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Poppins & Noto Sans Malayalam -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- QR Code Generator Library (qrcodejs) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- QR Code Scanner Library (html5-qrcode) -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <!-- Font Awesome Icons for crisp UI visuals -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Base Typography combining Poppins and Noto Sans Malayalam */
+        body {
+            font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif;
+            background-color: #f8fafc; /* Soft off-white slate */
+            color: #0f172a;
+        }
+
+        .malayalam {
+            font-family: 'Noto Sans Malayalam', 'Poppins', sans-serif;
+        }
+
+        /* Smooth fade transition for tab switching */
+        .tab-panel {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hide scrollbars cleanly on horizontal mobile nav */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Print Rules: Print ONLY the Digital ID Card cleanly */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-id-card, #printable-id-card * {
+                visibility: visible;
+            }
+            #printable-id-card {
+                position: fixed;
+                left: 50%;
+                top: 20px;
+                transform: translateX(-50%);
+                width: 360px !important;
+                box-shadow: none !important;
+                border: 2px solid #0d9488 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER & STICKY NAVIGATION ==================== -->
+    <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-2">
+                <!-- Branding -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 flex items-center justify-center shadow-lg shrink-0">
+                        <i class="fa-solid fa-leaf text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight flex items-center gap-2">
+                            <span class="malayalam text-teal-300">സമന്വയം</span>
+                            <span class="text-slate-500">|</span>
+                            <span>SAMANWAYAM</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-300">Joint Director Office, Malappuram</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar pb-1 md:pb-0" aria-label="Main Navigation">
+                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+                        <i class="fa-solid fa-house mr-1.5"></i>Home
+                    </button>
+                    <button onclick="switchTab('register')" data-tab="register" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i>Register
+                    </button>
+                    <button onclick="switchTab('events')" data-tab="events" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+                        <i class="fa-solid fa-trophy mr-1.5"></i>Event Application
+                    </button>
+                    <button onclick="switchTab('digital-id')" data-tab="digital-id" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+                        <i class="fa-solid fa-id-card mr-1.5"></i>Digital ID
+                    </button>
+                    <button onclick="switchTab('winners')" data-tab="winners" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors">
+                        <i class="fa-solid fa-medal mr-1.5"></i>Winners
+                    </button>
+                    <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors bg-slate-800 hover:bg-slate-700 border border-slate-700">
+                        <i class="fa-solid fa-qrcode mr-1.5 text-amber-400"></i>Admin & QR
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none no-print"></div>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- 1. HOME SECTION -->
+        <section id="tab-home" class="tab-panel space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-teal-900 to-slate-800 text-white shadow-xl">
+                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#2dd4bf_1px,transparent_1px)] [background-size:20px_20px]"></div>
+                <div class="relative px-6 py-12 sm:px-12 sm:py-16 lg:py-20 flex flex-col lg:flex-row items-center justify-between gap-10">
+                    <div class="max-w-2xl space-y-5 text-center lg:text-left">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-xs font-semibold tracking-wide uppercase">
+                            <i class="fa-solid fa-sparkles text-amber-400"></i>
+                            Employee Stress-Relief Fest • Malappuram
+                        </span>
+                        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+                            <span class="malayalam text-teal-300 block mb-1">സമന്വയം</span>
+                            Unwind, Connect & Celebrate Together
+                        </h2>
+                        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                            Organized by the <strong>Joint Director Office, Malappuram</strong>, Samanwayam is an Arts & Sports fest dedicated to reducing workplace stress, fostering camaraderie, and celebrating the hidden talents of our government employees.
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
+                            <button onclick="switchTab('register')" class="px-6 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm shadow-lg shadow-teal-500/25 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-user-plus"></i> Register Now
+                            </button>
+                            <button onclick="switchTab('digital-id')" class="px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-lg shadow-amber-400/20 transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-id-card"></i> Get Digital ID
+                            </button>
+                            <button onclick="switchTab('winners')" class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm backdrop-blur-sm transition-all flex items-center gap-2">
+                                <i class="fa-solid fa-medal text-amber-400"></i> View Winners
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Fest details (same card style; shown when Supabase is connected) -->
+                    <div id="fest-card" class="hidden w-full max-w-sm bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-4 text-left">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                            <h3 class="font-semibold text-teal-200 flex items-center gap-2"><i class="fa-solid fa-calendar-days"></i> Fest Details</h3>
+                            <span id="fest-open" class="text-[10px] uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-bold"></span>
+                        </div>
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-200">
+                            <p><strong class="text-white">Date:</strong> <span id="fest-date"></span></p>
+                            <p><strong class="text-white">Venue:</strong> <span id="fest-venue"></span></p>
+                        </div>
+                        <button onclick="switchTab('events')" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-all border border-white/20">View Events &rarr;</button>
+                    </div>
+
+                    <!-- Demo Quick Info Card (trial mode only) -->
+                    <div data-trial class="w-full max-w-sm bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 space-y-4 text-left">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                            <h3 class="font-semibold text-teal-200 flex items-center gap-2">
+                                <i class="fa-solid fa-flask"></i> Quick Demo Credentials
+                            </h3>
+                            <span class="text-[10px] uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded-full font-bold">Testing</span>
+                        </div>
+                        <div class="space-y-2 text-xs sm:text-sm text-slate-200">
+                            <p><strong class="text-white">Participant ID:</strong> <code class="bg-slate-900/60 px-2 py-0.5 rounded text-teal-300">SMW-MLP-1001</code></p>
+                            <p><strong class="text-white">Mobile / PIN:</strong> <code class="bg-slate-900/60 px-2 py-0.5 rounded text-teal-300">9876543210</code> / <code class="bg-slate-900/60 px-2 py-0.5 rounded text-amber-300">1111</code></p>
+                            <p><strong class="text-white">Admin Password:</strong> <code class="bg-slate-900/60 px-2 py-0.5 rounded text-amber-300">1234</code></p>
+                        </div>
+                        <button onclick="quickDemoLogin()" class="w-full py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-all border border-white/20">
+                            One-Click Demo Participant Login &rarr;
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feature Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-teal-300 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-user-check"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Easy Registration</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Register in seconds and receive a unique Samanwayam Registration ID automatically.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-teal-300 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-masks-theater"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Event Applications</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Choose from a curated mix of Arts and Sports events designed for relaxation and fun.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">QR Digital ID</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Access your printable Digital ID card with a dynamic QR code for instant venue check-in.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 hover:border-teal-300 hover:shadow-md transition-all">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-trophy"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 mb-1.5">Live Winners</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">Track the official leaderboard featuring 1st, 2nd, and 3rd prize winners across all events.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PARTICIPANT REGISTRATION -->
+        <section id="tab-register" class="tab-panel hidden max-w-2xl mx-auto">
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-700 to-slate-800 px-6 py-6 text-white">
+                    <h2 class="text-2xl font-bold flex items-center gap-2.5">
+                        <i class="fa-solid fa-user-plus text-teal-300"></i> Participant Registration
+                    </h2>
+                    <p class="text-teal-100 text-sm mt-1">Register for SAMANWAYAM (സമന്വയം) to get your unique ID & QR pass.</p>
+                </div>
+
+                <div id="reg-closed" class="hidden m-6 sm:m-8 mb-0 sm:mb-0 bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm font-semibold text-amber-800">Registration is closed. If you already registered, log in from the Digital ID tab.</div>
+                <form id="registration-form" class="p-6 sm:p-8 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Full Name *</label>
+                            <input type="text" id="reg-name" required placeholder="e.g. Arun Kumar K" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Employee ID / Designation *</label>
+                            <input type="text" id="reg-designation" required placeholder="e.g. Senior Clerk (PEN 45120)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Office / Department Name *</label>
+                        <input type="text" id="reg-office" required placeholder="e.g. Joint Director Office, Malappuram" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Mobile Number *</label>
+                            <input type="tel" id="reg-mobile" required inputmode="numeric" maxlength="16" placeholder="10-digit mobile number" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Email Address *</label>
+                            <input type="email" id="reg-email" required placeholder="name@example.gov.in" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Create 4-Digit Login PIN *</label>
+                        <input type="password" inputmode="numeric" autocomplete="new-password" id="reg-pin" required pattern="[0-9]{4}" maxlength="4" placeholder="Enter 4 digits" class="w-full sm:w-1/2 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm tracking-widest">
+                        <p class="text-xs text-slate-500 mt-1">You will need this PIN along with your Registration ID or Mobile to access your Digital ID.</p>
+                    </div>
+
+                    <div class="pt-3 flex items-center justify-end gap-3">
+                        <button type="reset" class="px-5 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition-colors">Clear</button>
+                        <button type="submit" class="px-7 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-md shadow-teal-600/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-check-circle"></i> Complete Registration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 3. EVENT PARTICIPATION / APPLICATION -->
+        <section id="tab-events" class="tab-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-trophy text-amber-500"></i> Event Application
+                    </h2>
+                    <p class="text-sm text-slate-600 mt-0.5">Select the Arts & Sports events you wish to participate in.</p>
+                </div>
+                <div id="events-session-badge" class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-100 text-slate-600 border border-slate-200"></div>
+            </div>
+
+            <!-- Prompt to login if not logged in -->
+            <div id="events-login-prompt" class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center space-y-3 hidden">
+                <i class="fa-solid fa-lock text-amber-500 text-3xl"></i>
+                <h3 class="font-bold text-slate-900">Please Log In to Apply for Events</h3>
+                <p class="text-sm text-slate-600 max-w-md mx-auto">Log in with your Registration ID or Mobile Number & PIN to submit or update your event applications.</p>
+                <div class="flex justify-center gap-3 pt-1">
+                    <button onclick="switchTab('digital-id')" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm">Go to Login</button>
+                    <button onclick="switchTab('register')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50">New Registration</button>
+                </div>
+            </div>
+
+            <!-- Events Grid & Form -->
+            <div id="events-app-container" class="space-y-6">
+                <div id="my-applied-events-box" class="bg-teal-50/70 border border-teal-200 rounded-2xl p-5 hidden">
+                    <h3 class="text-sm font-bold text-teal-900 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check text-teal-600"></i> Your Currently Applied Events
+                    </h3>
+                    <div id="my-applied-events-chips" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div id="events-closed" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm font-semibold text-amber-800">Applications are closed. Choices can no longer be changed.</div>
+                <form id="events-form" class="space-y-6">
+                    <div id="events-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Dynamically populated via JS -->
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" id="save-events-btn" class="px-8 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-lg shadow-teal-600/20 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Event Applications
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 4. DIGITAL ID & PARTICIPANT LOGIN -->
+        <section id="tab-digital-id" class="tab-panel hidden max-w-2xl mx-auto">
+            <!-- Login Form View -->
+            <div id="participant-login-view" class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-slate-800 to-teal-800 px-6 py-6 text-white">
+                    <h2 class="text-2xl font-bold flex items-center gap-2.5">
+                        <i class="fa-solid fa-right-to-bracket text-amber-400"></i> Participant Login
+                    </h2>
+                    <p class="text-slate-200 text-sm mt-1">Access your Digital ID Card, QR Code, and Event Applications.</p>
+                </div>
+
+                <form id="login-form" class="p-6 sm:p-8 space-y-5">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">Registration ID or Mobile Number</label>
+                        <input type="text" id="login-identifier" required placeholder="e.g. SMW-MLP-1001 or 9876543210" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1.5">4-Digit PIN</label>
+                        <input type="password" inputmode="numeric" autocomplete="current-password" id="login-pin" required pattern="[0-9]{4}" maxlength="4" placeholder="Enter your 4-digit PIN" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 outline-none text-sm tracking-widest">
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2">
+                        <button type="submit" class="px-7 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-md transition-all">
+                            <i class="fa-solid fa-id-card mr-1.5"></i> Login & View ID Card
+                        </button>
+                        <button type="button" data-trial onclick="quickDemoLogin()" class="text-xs font-semibold text-teal-700 hover:text-teal-900 underline">
+                            Use Demo Account (SMW-MLP-1001)
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Digital ID Card View -->
+            <div id="participant-id-view" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+                    <h2 class="text-xl font-bold text-slate-900">Your Digital Participant Pass</h2>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="downloadCard()" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-sm flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-download"></i> Download Image
+                        </button>
+                        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-print"></i> Print ID Card
+                        </button>
+                        <button onclick="logoutParticipant()" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable ID Card -->
+                <div id="printable-id-card" class="max-w-sm mx-auto bg-white rounded-3xl shadow-xl border-2 border-teal-600 overflow-hidden">
+                    <!-- ID Header -->
+                    <div class="bg-gradient-to-br from-slate-900 via-teal-800 to-teal-700 px-6 py-5 text-center text-white relative">
+                        <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/15 mb-2">
+                            <i class="fa-solid fa-leaf text-amber-300 text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-extrabold tracking-wide"><span class="malayalam text-teal-200">സമന്വയം</span> • SAMANWAYAM</h3>
+                        <p class="text-[11px] text-teal-100 uppercase tracking-widest mt-0.5">Joint Director Office, Malappuram</p>
+                    </div>
+
+                    <!-- ID Body -->
+                    <div class="p-6 text-center space-y-4">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-800 font-mono text-sm font-bold" id="card-reg-id">
+                            SMW-MLP-1001
+                        </div>
+
+                        <div>
+                            <h4 class="text-xl font-bold text-slate-900" id="card-name">Participant Name</h4>
+                            <p class="text-xs font-medium text-teal-700" id="card-designation">Designation</p>
+                            <p class="text-xs text-slate-500 mt-0.5" id="card-office">Office Name</p>
+                        </div>
+
+                        <!-- Dynamic QR Code Container -->
+                        <div class="flex justify-center py-2">
+                            <div class="p-3 bg-white border-2 border-dashed border-teal-300 rounded-2xl shadow-inner inline-block">
+                                <div id="qrcode-container"></div>
+                            </div>
+                        </div>
+
+                        <!-- Attendance Status -->
+                        <div id="card-attendance-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold"></div>
+
+                        <!-- Registered Events -->
+                        <div class="border-t border-slate-100 pt-4 text-left">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Registered Events</p>
+                            <div id="card-events-list" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                    <!-- ID Footer -->
+                    <div class="bg-slate-50 border-t border-slate-200 px-4 py-2.5 text-center">
+                        <p class="text-[10px] text-slate-500">Present this QR pass at the venue registration desk for attendance.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. WINNERS SHOWCASE PAGE -->
+        <section id="tab-winners" class="tab-panel hidden space-y-6">
+            <div class="bg-gradient-to-r from-amber-500 via-amber-400 to-teal-600 rounded-3xl p-6 sm:p-8 text-slate-950 shadow-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider bg-white/40 px-3 py-1 rounded-full mb-2">
+                        <i class="fa-solid fa-crown"></i> Official Leaderboard
+                    </span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">SAMANWAYAM Winners Showcase</h2>
+                    <p class="text-sm font-medium text-slate-800 mt-1">Celebrating excellence across Arts & Sports events.</p>
+                </div>
+                <i class="fa-solid fa-trophy text-5xl text-white/70 hidden sm:block"></i>
+            </div>
+
+            <div id="winners-board-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- 6. ADMIN PANEL & QR SCANNER -->
+        <section id="tab-admin" class="tab-panel hidden space-y-6">
+            <!-- Admin PIN Lock Screen -->
+            <div id="admin-lock-screen" class="max-w-md mx-auto bg-white rounded-3xl shadow-sm border border-slate-200 p-8 text-center space-y-5">
+                <div class="w-16 h-16 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center text-2xl mx-auto shadow-md">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Admin & QR Scanner</h2>
+                    <p class="text-sm text-slate-600 mt-1">Enter the admin password to mark attendance and manage winners.</p>
+                    <p data-trial class="inline-block mt-2 text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full">
+                        Demo Admin Password: <strong>1234</strong>
+                    </p>
+                </div>
+                <form id="admin-pin-form" class="space-y-4">
+                    <input type="password" id="admin-pin-input" required autocomplete="current-password" placeholder="Admin password" class="w-full px-4 py-3 text-center text-lg font-bold rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none">
+                    <button type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition-all">
+                        Unlock Admin Dashboard
+                    </button>
+                </form>
+            </div>
+
+            <!-- Admin Dashboard Content -->
+            <div id="admin-dashboard" class="hidden space-y-6">
+                <!-- Top Bar -->
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-qrcode text-teal-600"></i> Admin Control Center
+                        </h2>
+                        <p class="text-xs text-slate-500">Scan QR codes, mark manual attendance, and publish event winners.</p>
+                    </div>
+                    <button onclick="lockAdminPanel()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs flex items-center gap-1.5">
+                        <i class="fa-solid fa-lock"></i> Lock Admin
+                    </button>
+                </div>
+
+                <!-- QR Scanner + Manual Fallback -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Camera Scanner -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-camera text-teal-600"></i> Live QR Code Scanner
+                            </h3>
+                            <button id="toggle-scanner-btn" onclick="toggleQRScanner()" class="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">
+                                Start Camera
+                            </button>
+                        </div>
+                        <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-100 border border-dashed border-slate-300 min-h-[220px] flex items-center justify-center text-xs text-slate-500">
+                            Click "Start Camera" to scan a participant's Digital ID QR code.
+                        </div>
+                        <p id="scanner-status" class="text-xs text-slate-500 text-center"></p>
+                    </div>
+
+                    <!-- Manual ID Entry Fallback -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                                <i class="fa-solid fa-keyboard text-amber-500"></i> Manual Attendance Entry
+                            </h3>
+                            <p class="text-xs text-slate-600">No camera available? Enter the participant's Registration ID directly to mark them as Present.</p>
+                            <form id="manual-attendance-form" class="flex gap-2 pt-2">
+                                <input type="text" id="manual-id-input" required placeholder="e.g. SMW-MLP-1001" class="flex-grow min-w-0 px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-500 outline-none text-sm font-mono uppercase">
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shrink-0">
+                                    Mark Present
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Scan Result Alert -->
+                        <div id="attendance-result-box" class="hidden p-4 rounded-xl border text-sm"></div>
+
+                        <!-- Quick Stats -->
+                        <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 text-center">
+                            <div class="bg-slate-50 rounded-xl p-3">
+                                <p class="text-xl font-extrabold text-slate-900" id="stat-total">0</p>
+                                <p class="text-[10px] font-semibold uppercase text-slate-500">Registered</p>
+                            </div>
+                            <div class="bg-emerald-50 rounded-xl p-3">
+                                <p class="text-xl font-extrabold text-emerald-700" id="stat-present">0</p>
+                                <p class="text-[10px] font-semibold uppercase text-emerald-600">Present</p>
+                            </div>
+                            <div class="bg-amber-50 rounded-xl p-3">
+                                <p class="text-xl font-extrabold text-amber-700" id="stat-absent">0</p>
+                                <p class="text-[10px] font-semibold uppercase text-amber-600">Pending</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registered Participants Table -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <h3 class="font-bold text-slate-900">Registered Participants & Attendance <span id="people-count" class="text-xs font-medium text-slate-500"></span></h3>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="search" id="people-search" aria-label="Search participants" placeholder="Name, ID, mobile, office" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500 sm:w-56">
+                            <select id="people-event" aria-label="Filter by event" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500 sm:w-44"></select>
+                            <button onclick="downloadCsv()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm whitespace-nowrap"><i class="fa-solid fa-file-excel mr-1.5"></i>Excel List (CSV)</button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <tr>
+                                    <th class="px-5 py-3">Reg. ID</th>
+                                    <th class="px-5 py-3">Name</th>
+                                    <th class="px-5 py-3">Office</th>
+                                    <th class="px-5 py-3">Applied Events</th>
+                                    <th class="px-5 py-3">Attendance</th>
+                                    <th class="px-5 py-3 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-participants-tbody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Manage Winners Form -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                    <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-medal text-amber-500"></i> Manage Event Winners
+                    </h3>
+                    <form id="add-winner-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Event Name</label>
+                            <select id="winner-event" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">1st Prize Winner</label>
+                            <input type="text" id="winner-first" required list="winner-names" maxlength="200" placeholder="Name (Office)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">2nd Prize Winner</label>
+                            <input type="text" id="winner-second" list="winner-names" maxlength="200" placeholder="Name (Office)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">3rd Prize Winner</label>
+                            <input type="text" id="winner-third" list="winner-names" maxlength="200" placeholder="Name (Office)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500">
+                        </div>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm h-[38px]">
+                            + Publish Winner
+                        </button>
+                    </form>
+
+                    <datalist id="winner-names"></datalist>
+                    <div id="admin-winners-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2"></div>
+                </div>
+
+                <!-- Fest settings and event list -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-gear text-teal-600"></i> Fest Settings</h3>
+                        <form id="settings-form" class="space-y-4">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="set-date">Date and Time</label><input type="text" id="set-date" maxlength="120" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="set-venue">Venue</label><input type="text" id="set-venue" maxlength="160" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></div>
+                            <label class="flex items-center gap-2 text-sm font-semibold text-slate-700"><input type="checkbox" id="set-open" class="w-5 h-5 accent-teal-600 rounded"> Accept registrations and applications</label>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm">Save Settings</button>
+                        </form>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                        <h3 class="font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-list-check text-amber-500"></i> Manage Events</h3>
+                        <div id="admin-events-list" class="flex flex-wrap gap-2"></div>
+                        <form id="add-event-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="ev-en">Event Name</label><input type="text" id="ev-en" required minlength="2" maxlength="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="ev-ml">Name in Malayalam</label><input type="text" id="ev-ml" required minlength="2" maxlength="60" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500 malayalam"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1" for="ev-cat">Category</label><select id="ev-cat" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:ring-2 focus:ring-teal-500"><option value="sports">Sports</option><option value="arts">Arts</option></select></div>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm h-[38px]">+ Add Event</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== REGISTRATION SUCCESS MODAL ==================== -->
+    <div id="reg-success-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-7 text-center space-y-5 animate-[fadeIn_0.2s_ease-out]">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
+                <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+                <h3 class="text-2xl font-extrabold text-slate-900">Registration Successful!</h3>
+                <p class="text-sm text-slate-600 mt-1">Welcome to <span class="malayalam font-semibold text-teal-700">സമന്വയം</span>. Please save your unique ID below:</p>
+            </div>
+            <div class="bg-slate-50 border-2 border-dashed border-teal-400 rounded-2xl py-4 px-6">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Your Registration ID</p>
+                <p id="modal-new-id" class="text-2xl font-mono font-extrabold text-teal-700 tracking-wider mt-1">SMW-MLP-1002</p>
+            </div>
+            <div class="flex flex-col gap-2">
+                <button onclick="proceedToDigitalIdFromModal()" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm shadow-md">
+                    View My Digital ID & QR Code &rarr;
+                </button>
+                <button onclick="closeModal()" class="w-full py-2.5 rounded-xl text-slate-600 hover:bg-slate-100 font-semibold text-sm">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs mt-12 no-print">
+        <div class="max-w-7xl mx-auto px-4 space-y-1">
+            <p class="font-semibold text-slate-200"><span class="malayalam text-teal-400">സമന്വയം</span> | SAMANWAYAM — Arts & Sports Stress-Relief Fest</p>
+            <p>Joint Director Office, Malappuram, Kerala</p>
+        </div>
+    </footer>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        'use strict';
+        // ---------- Helpers ----------
+        const $ = id => document.getElementById(id);
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const storage = area => ({
+            get(k) { try { return area().getItem('smw3_' + k); } catch { return null; } },
+            set(k, v) { try { v == null ? area().removeItem('smw3_' + k) : area().setItem('smw3_' + k, v); } catch {} }
+        });
+        const local = storage(() => localStorage), session = storage(() => sessionStorage);
+        const CATEGORY = { sports: 'Sports', arts: 'Arts' };
+        const EVENT_ICONS = { chess: 'fa-chess', badminton: 'fa-table-tennis-paddle-ball', carroms: 'fa-bullseye', 'tug-of-war': 'fa-people-pulling', 'light-music': 'fa-music', recitation: 'fa-microphone-lines', essay: 'fa-pen-nib', quiz: 'fa-brain', photography: 'fa-camera-retro' };
+        const evOf = id => info.events.find(e => e.id === id) || { en: id, category: 'arts' };
+        const evName = id => evOf(id).en, evCat = id => evOf(id).category;
+        const time = iso => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+        const ERRORS = {
+            closed: 'Registration is closed.',
+            invalid: 'Check the details. Mobile needs 10 digits and the PIN 4 digits.',
+            duplicate: 'This mobile number is already registered. Log in from the Digital ID tab.',
+            login: 'Wrong Registration ID/Mobile or PIN. Forgot the PIN? Ask the organisers to reset it.',
+            locked: 'Too many wrong attempts. Try again in 15 minutes.',
+            session: 'Your login has expired. Log in again.',
+            admin: 'The admin login has expired. Log in again.',
+            password: 'Incorrect admin password.',
+            notfound: 'Participant ID not found.',
+            network: 'Could not reach the server. Check the internet connection and try again.'
+        };
+        const fail = r => showToast(ERRORS[r.error] || ERRORS.network, 'error');
+
+        let info = { events: [], results: [], event_date: '', venue: '', registration_open: true };
+        let me = null, adminData = null;
+        let qrScannerInstance = null, isScannerRunning = false;
+
+        // ---------- Data: Supabase, or this browser in trial mode ----------
+const LIVE = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY);
+async function call(fn, args = {}) {
+  if (!LIVE) return trial(fn, args);
+  try {
+    const r = await fetch(CONFIG.SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/rpc/smw_' + fn, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CONFIG.SUPABASE_KEY },
+      body: JSON.stringify(args), signal: AbortSignal.timeout(20000)
+    });
+    if (!r.ok) { console.error('smw_' + fn, r.status, await r.text()); return { ok: false, error: 'network' }; }
+    return await r.json();
+  } catch (e) { console.error(e); return { ok: false, error: 'network' }; }
+}
+const TRIAL_PASSWORD = '1234';
+const DEMO_PARTICIPANT = { reg_id: 'SMW-MLP-1001', name: 'Anjali Menon', designation: 'Senior Clerk (Demo)', office: 'Joint Director Office, Malappuram', mobile: '9876543210', email: 'anjali.demo@example.gov.in', pin: '1111', events: ['chess', 'light-music', 'photography'], present_at: null, qr: 'trial-demo' };
+const DEMO_WINNERS = [
+  { event_id: 'chess', first: 'Rajesh Nair (Collectorate, Malappuram)', second: 'Fathima Beevi (JD Office, Malappuram)', third: 'Suresh Babu (RDO Office, Perinthalmanna)' },
+  { event_id: 'light-music', first: 'Meera Krishnan (JD Office, Malappuram)', second: 'Abdul Rasheed (Treasury, Manjeri)', third: 'Divya P (Panchayat Directorate)' }
+];
+function trial(fn, a) {
+  const bad = error => ({ ok: false, error });
+  let d; try { d = JSON.parse(local.get('trial')); } catch {}
+  d = d || { next: 1002, event_date: '', venue: '', registration_open: true, people: [{ ...DEMO_PARTICIPANT }], results: DEMO_WINNERS.map(w => ({ ...w })), events: [
+    ['chess','ചെസ്സ്','Chess','sports'],['badminton','ബാഡ്മിന്റൺ','Badminton','sports'],['carroms','കാരംസ്','Carroms','sports'],['tug-of-war','വടംവലി','Tug of War','sports'],
+    ['light-music','ലളിതഗാനം','Light Music','arts'],['recitation','കവിതാലാപനം','Recitation','arts'],['essay','ഉപന്യാസ രചന','Essay Writing','arts'],['quiz','ക്വിസ്','Quiz','arts'],['photography','ഫോട്ടോഗ്രഫി','Photography','arts']
+  ].map(([id, ml, en, category]) => ({ id, ml, en, category, active: true })) };
+  const save = () => local.set('trial', JSON.stringify(d));
+  const pub = p => { const { pin, qr, ...r } = p; return r; }, mine = p => { const { pin, ...r } = p; return r; };
+  const counts = () => ({ total: d.people.length, present: d.people.filter(p => p.present_at).length });
+  const byTok = () => d.people.find(p => p.qr === a.p_token), byId = () => d.people.find(p => p.reg_id === a.p_reg_id);
+  if (fn.startsWith('admin_') && fn !== 'admin_login' && a.p_token !== 'trial-admin') return bad('admin');
+  switch (fn) {
+    case 'info': return { ok: true, ...d, people: undefined };
+    case 'register': {
+      if (!d.registration_open) return bad('closed');
+      if (!/^[6-9]\d{9}$/.test(a.p_mobile) || !/^\d{4}$/.test(a.p_pin) || a.p_name.trim().length < 2) return bad('invalid');
+      if (d.people.some(p => p.mobile === a.p_mobile)) return bad('duplicate');
+      const p = { reg_id: 'SMW-MLP-' + d.next++, name: a.p_name.trim(), designation: a.p_designation.trim(), office: a.p_office.trim(), mobile: a.p_mobile, email: a.p_email.trim(), pin: a.p_pin, events: [], present_at: null, qr: 'trial-' + Math.random().toString(36).slice(2) + Date.now().toString(36) };
+      d.people.unshift(p); save(); return { ok: true, token: p.qr, me: mine(p) };
+    }
+    case 'login': { const k = a.p_identifier.replace(/\s/g, '').toUpperCase(), p = d.people.find(p => (p.mobile === k || p.reg_id === k) && p.pin === a.p_pin); return p ? { ok: true, token: p.qr, me: mine(p) } : bad('login'); }
+    case 'me': { const p = byTok(); return p ? { ok: true, me: mine(p) } : bad('session'); }
+    case 'set_events': { const p = byTok(); if (!p) return bad('session'); if (!d.registration_open) return bad('closed'); p.events = d.events.filter(e => e.active && a.p_events.includes(e.id)).map(e => e.id); save(); return { ok: true, me: mine(p) }; }
+    case 'logout': return { ok: true };
+    case 'admin_login': return a.p_password === TRIAL_PASSWORD ? { ok: true, token: 'trial-admin' } : bad('password');
+    case 'admin_data': return { ok: true, counts: counts(), participants: d.people.map(pub) };
+    case 'admin_mark': {
+      let k = a.p_code.trim().toUpperCase(); if (/^\d+$/.test(k)) k = 'SMW-MLP-' + k;
+      const p = d.people.find(p => p.reg_id === k || 'SMW:' + p.qr.toUpperCase() === k); if (!p) return bad('notfound');
+      const already = !!p.present_at; if (!already) p.present_at = new Date().toISOString(); save();
+      return { ok: true, already, participant: pub(p), counts: counts() };
+    }
+    case 'admin_participant': {
+      const p = byId(); if (!p) return bad('notfound'); let pin;
+      if (a.p_action === 'unmark') p.present_at = null;
+      if (a.p_action === 'reset_pin') pin = p.pin = String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
+      if (a.p_action === 'delete') d.people = d.people.filter(x => x !== p);
+      save(); return { ok: true, pin };
+    }
+    case 'admin_result': d.results = d.results.filter(r => r.event_id !== a.p_event); if (a.p_first.trim()) d.results.unshift({ event_id: a.p_event, first: a.p_first.trim(), second: a.p_second.trim(), third: a.p_third.trim() }); save(); return { ok: true };
+    case 'admin_settings': d.event_date = a.p_event_date.trim(); d.venue = a.p_venue.trim(); d.registration_open = a.p_open; save(); return { ok: true };
+    case 'admin_event': if (a.p_id) d.events.find(e => e.id === a.p_id).active = a.p_active; else { if (a.p_ml.trim().length < 2 || a.p_en.trim().length < 2) return bad('invalid'); d.events.push({ id: 'e-' + Date.now().toString(36), ml: a.p_ml.trim(), en: a.p_en.trim(), category: a.p_category, active: true }); } save(); return { ok: true };
+  }
+  return bad('invalid');
+}
+
+
+        async function loadInfo() {
+            const r = await call('info');
+            if (!r.ok) { fail(r); return false; }
+            info = r;
+            $('fest-date').textContent = info.event_date || 'To be announced';
+            $('fest-venue').textContent = info.venue || 'To be announced';
+            $('fest-open').textContent = info.registration_open ? 'Open' : 'Closed';
+            $('reg-closed').classList.toggle('hidden', info.registration_open);
+            $('registration-form').classList.toggle('hidden', !info.registration_open);
+            return true;
+        }
+        function setMe(r) { me = r.me; if (r.token) local.set('token', r.token); }
+        async function refreshMe() {
+            const token = local.get('token');
+            if (!token) return;
+            const r = await call('me', { p_token: token });
+            if (token !== local.get('token')) return;
+            if (!r.ok && r.error !== 'session') return;
+            const before = JSON.stringify(me);
+            if (r.ok) me = r.me; else { me = null; local.set('token', null); }
+            if (before !== JSON.stringify(me)) { renderDigitalIdTab(); renderEventsTab(); }
+        }
+
+        // Runs a form's work once per click, even on a slow connection
+        function onSubmit(id, work) {
+            $(id).addEventListener('submit', async e => {
+                e.preventDefault();
+                const btn = e.target.querySelector('[type=submit]');
+                if (btn.disabled) return;
+                btn.disabled = true; btn.classList.add('opacity-60');
+                try { await work(e.target); } finally { btn.disabled = false; btn.classList.remove('opacity-60'); }
+            });
+        }
+        const val = id => $(id).value.trim();
+        const cleanMobile = s => { const d = s.replace(/\D/g, ''); return d.length === 12 && d.startsWith('91') ? d.slice(2) : d.length === 11 && d[0] === '0' ? d.slice(1) : d; };
+
+        // ---------- UI Helpers ----------
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transition-all ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${esc(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.classList.add('bg-teal-500', 'text-slate-950', 'font-bold');
+                    btn.classList.remove('text-slate-200', 'hover:bg-slate-800');
+                } else {
+                    btn.classList.remove('bg-teal-500', 'text-slate-950', 'font-bold');
+                    btn.classList.add('text-slate-200', 'hover:bg-slate-800');
+                }
+            });
+
+            // Stop QR scanner when leaving Admin tab
+            if (tabName !== 'admin' && isScannerRunning) {
+                stopQRScanner();
+            }
+
+            // Refresh tab-specific views
+            if (tabName === 'events') renderEventsTab();
+            if (tabName === 'digital-id') { renderDigitalIdTab(); refreshMe(); }
+            if (tabName === 'winners') { renderWinnersBoard(); loadInfo().then(renderWinnersBoard); }
+            if (tabName === 'admin') openAdmin();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ---------- Registration ----------
+        onSubmit('registration-form', async form => {
+            const r = await call('register', { p_name: val('reg-name'), p_designation: val('reg-designation'), p_office: val('reg-office'), p_mobile: cleanMobile(val('reg-mobile')), p_email: val('reg-email'), p_pin: val('reg-pin') });
+            if (!r.ok) return fail(r);
+            setMe(r);
+            form.reset();
+            $('modal-new-id').textContent = me.reg_id;
+            const modal = $('reg-success-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        });
+
+        function closeModal() {
+            const modal = document.getElementById('reg-success-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function proceedToDigitalIdFromModal() {
+            closeModal();
+            switchTab('digital-id');
+        }
+
+        // ---------- Login & Digital ID Card ----------
+        async function login(identifier, pin) {
+            let k = identifier.toUpperCase().replace(/\s/g, '');
+            if (/^\+?\d+$/.test(k)) k = k.length <= 6 ? 'SMW-MLP-' + k : cleanMobile(k);
+            const r = await call('login', { p_identifier: k, p_pin: pin });
+            if (!r.ok) { fail(r); return false; }
+            setMe(r);
+            return true;
+        }
+        onSubmit('login-form', async form => {
+            if (!await login(val('login-identifier'), val('login-pin'))) return;
+            form.reset();
+            showToast(`Welcome back, ${me.name}!`);
+            renderDigitalIdTab();
+        });
+
+        async function quickDemoLogin() {
+            if (!await login(DEMO_PARTICIPANT.reg_id, DEMO_PARTICIPANT.pin)) return;
+            showToast('Logged in as Demo Participant (SMW-MLP-1001).', 'info');
+            switchTab('digital-id');
+        }
+
+        async function logoutParticipant() {
+            const token = local.get('token');
+            local.set('token', null); me = null;
+            renderDigitalIdTab();
+            showToast('Logged out successfully.', 'info');
+            await call('logout', { p_token: token });
+        }
+
+        function renderDigitalIdTab() {
+            const user = me;
+            const loginView = document.getElementById('participant-login-view');
+            const idView = document.getElementById('participant-id-view');
+
+            if (!user) {
+                loginView.classList.remove('hidden');
+                idView.classList.add('hidden');
+                return;
+            }
+
+            loginView.classList.add('hidden');
+            idView.classList.remove('hidden');
+
+            document.getElementById('card-reg-id').textContent = user.reg_id;
+            document.getElementById('card-name').textContent = user.name;
+            document.getElementById('card-designation').textContent = user.designation;
+            document.getElementById('card-office').textContent = user.office;
+
+            // Attendance Badge
+            const badge = document.getElementById('card-attendance-badge');
+            if (user.present_at) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> Present • ${time(user.present_at)}`;
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+                badge.innerHTML = `<i class="fa-solid fa-clock"></i> Attendance Not Marked Yet`;
+            }
+
+            // Events Chips
+            const eventsList = document.getElementById('card-events-list');
+            if (user.events && user.events.length > 0) {
+                eventsList.innerHTML = user.events.map(ev =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-semibold">${esc(evName(ev))}</span>`
+                ).join('');
+            } else {
+                eventsList.innerHTML = `<span class="text-xs text-slate-400 italic">No events applied yet.</span>`;
+            }
+
+            // Generate Dynamic QR Code
+            const qrContainer = document.getElementById('qrcode-container');
+            qrContainer.innerHTML = '';
+            if (typeof QRCode === 'undefined') { qrContainer.textContent = 'QR code did not load. Show your Registration ID instead.'; return; }
+            new QRCode(qrContainer, {
+                text: 'SMW:' + user.qr,
+                width: 150,
+                height: 150,
+                colorDark: '#0f172a',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        async function downloadCard() {
+            const qr = document.querySelector('#qrcode-container canvas');
+            if (!me || !qr) return showToast('The QR code did not load. Reload the page and try again.', 'error');
+            const F = "Poppins, 'Noto Sans Malayalam', sans-serif", W = 720;
+            await Promise.all([400, 600, 700].flatMap(w => [document.fonts.load(`${w} 40px Poppins`, 'Aa1'), document.fonts.load(`${w} 40px 'Noto Sans Malayalam'`, 'സമന്വയം')])).catch(() => {});
+            const c = document.createElement('canvas'), g = c.getContext('2d');
+            const wrap = (text, font) => {
+                g.font = font; const out = [''];
+                for (const w of String(text).split(/\s+/)) { const l = out[out.length - 1], n = l ? l + ' ' + w : w; if (l && g.measureText(n).width > 620) out.push(w); else out[out.length - 1] = n; }
+                return out;
+            };
+            const lines = [];
+            const add = (text, font, color, h) => wrap(text, font).forEach(t => lines.push([t, font, color, h]));
+            add(me.name, `700 44px ${F}`, '#0f172a', 58); add(me.designation, `600 27px ${F}`, '#0f766e', 40); add(me.office, `400 27px ${F}`, '#64748b', 40);
+            const evs = me.events.length ? wrap(me.events.map(evName).join(', '), `600 27px ${F}`) : [];
+            c.width = W; c.height = 240 + 110 + lines.reduce((a, l) => a + l[3], 0) + 470 + (evs.length ? 50 + evs.length * 40 : 0) + 80;
+            g.fillStyle = '#fff'; g.fillRect(0, 0, W, c.height);
+            const grad = g.createLinearGradient(0, 0, W, 240); grad.addColorStop(0, '#0f172a'); grad.addColorStop(.5, '#115e59'); grad.addColorStop(1, '#0f766e');
+            g.fillStyle = grad; g.fillRect(0, 0, W, 240);
+            g.textAlign = 'center';
+            const put = (t, y, font, color) => { g.font = font; g.fillStyle = color; g.fillText(t, W / 2, y, 660); };
+            put('സമന്വയം', 90, `700 58px ${F}`, '#99f6e4'); put('SAMANWAYAM', 145, `700 36px ${F}`, '#fff'); put('Joint Director Office, Malappuram', 195, `400 25px ${F}`, '#ccfbf1');
+            put(me.reg_id, 310, `700 40px ${F}`, '#0f172a');
+            let y = 385; for (const [t, f, col, h] of lines) { put(t, y, f, col); y += h; }
+            g.imageSmoothingEnabled = false; g.drawImage(qr, (W - 390) / 2, y, 390, 390); y += 450;
+            if (evs.length) { put('Registered Events', y, `600 22px ${F}`, '#64748b'); y += 42; evs.forEach(t => { put(t, y, `600 27px ${F}`, '#115e59'); y += 40; }); }
+            g.fillStyle = '#f1f5f9'; g.fillRect(0, c.height - 70, W, 70);
+            put('Present this QR pass at the venue registration desk.', c.height - 27, `400 22px ${F}`, '#475569');
+            g.strokeStyle = '#0d9488'; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, c.height - 8);
+            c.toBlob(b => saveFile(b, me.reg_id + '.png'), 'image/png');
+        }
+        function saveFile(blob, name) {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }
+
+        // ---------- Event Application ----------
+        function renderEventsTab() {
+            const user = me;
+            const badge = document.getElementById('events-session-badge');
+            const prompt = document.getElementById('events-login-prompt');
+            const container = document.getElementById('events-app-container');
+            const appliedBox = document.getElementById('my-applied-events-box');
+            const appliedChips = document.getElementById('my-applied-events-chips');
+
+            if (!user) {
+                badge.textContent = 'Not logged in';
+                prompt.classList.remove('hidden');
+                container.classList.add('opacity-50', 'pointer-events-none');
+                appliedBox.classList.add('hidden');
+            } else {
+                badge.innerHTML = `<i class="fa-solid fa-user text-teal-600 mr-1"></i> ${esc(user.name)} (<strong>${esc(user.reg_id)}</strong>)`;
+                prompt.classList.add('hidden');
+                container.classList.remove('opacity-50', 'pointer-events-none');
+
+                if (user.events && user.events.length > 0) {
+                    appliedBox.classList.remove('hidden');
+                    appliedChips.innerHTML = user.events.map(ev =>
+                        `<span class="px-3 py-1 rounded-full bg-teal-600 text-white text-xs font-semibold">${esc(evName(ev))}</span>`
+                    ).join('');
+                } else {
+                    appliedBox.classList.add('hidden');
+                }
+            }
+
+            const selectedEvents = user ? (user.events || []) : [];
+            const grid = document.getElementById('events-grid');
+            grid.innerHTML = info.events.filter(ev => ev.active).map(ev => {
+                const isChecked = selectedEvents.includes(ev.id);
+                const catStyle = ev.category === 'sports'
+                    ? 'bg-blue-50 text-blue-700 border-blue-200'
+                    : 'bg-amber-50 text-amber-700 border-amber-200';
+                return `
+                    <label class="cursor-pointer bg-white rounded-2xl p-4 border-2 transition-all flex items-center justify-between gap-3 ${isChecked ? 'border-teal-500 bg-teal-50/40 shadow-sm' : 'border-slate-200 hover:border-teal-300'}">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-lg">
+                                <i class="fa-solid ${EVENT_ICONS[ev.id] || 'fa-star'}"></i>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-900 text-sm">${esc(ev.en)}</p>
+                                <span class="inline-block text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${catStyle}">${CATEGORY[ev.category]}</span>
+                            </div>
+                        </div>
+                        <input type="checkbox" name="event-choice" value="${esc(ev.id)}" ${isChecked ? 'checked' : ''} class="w-5 h-5 accent-teal-600 rounded">
+                    </label>
+                `;
+            }).join('');
+            const closed = !info.registration_open;
+            $('events-closed').classList.toggle('hidden', !closed || !user);
+            $('save-events-btn').classList.toggle('hidden', closed);
+            grid.querySelectorAll('input').forEach(i => i.disabled = closed || !user);
+        }
+
+        onSubmit('events-form', async () => {
+            if (!me) return showToast('Please log in first to apply for events.', 'error');
+            const chosen = Array.from(document.querySelectorAll('input[name="event-choice"]:checked')).map(el => el.value);
+            const r = await call('set_events', { p_token: local.get('token'), p_events: chosen });
+            if (!r.ok) { if (r.error === 'session') { me = null; local.set('token', null); renderEventsTab(); } return fail(r); }
+            setMe(r);
+            showToast(`Saved ${me.events.length} event application(s)!`);
+            renderEventsTab();
+        });
+
+        // ---------- Winners Showcase ----------
+        function renderWinnersBoard() {
+            const winners = info.results;
+            const grid = document.getElementById('winners-board-grid');
+
+            if (winners.length === 0) {
+                grid.innerHTML = `<p class="text-slate-500 text-sm col-span-full text-center py-8">No winners published yet.</p>`;
+                return;
+            }
+
+            grid.innerHTML = winners.map(w => `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="bg-slate-900 text-white px-5 py-3.5 flex items-center justify-between">
+                        <h3 class="font-bold text-base">${esc(evName(w.event_id))}</h3>
+                        <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30">${CATEGORY[evCat(w.event_id)]}</span>
+                    </div>
+                    <div class="p-5 space-y-3 text-sm">
+                        <div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs flex items-center justify-center shrink-0">1st</span>
+                            <p class="font-semibold text-slate-900 pt-0.5">${esc(w.first)}</p>
+                        </div>
+                        ${w.second ? `<div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center shrink-0">2nd</span>
+                            <p class="text-slate-700 pt-0.5">${esc(w.second)}</p>
+                        </div>` : ''}
+                        ${w.third ? `<div class="flex items-start gap-3">
+                            <span class="w-7 h-7 rounded-full bg-orange-100 text-orange-700 font-extrabold text-xs flex items-center justify-center shrink-0">3rd</span>
+                            <p class="text-slate-700 pt-0.5">${esc(w.third)}</p>
+                        </div>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ---------- Admin Panel & QR Scanner ----------
+        const adminCall = (fn, args = {}) => call(fn, { p_token: session.get('admin'), ...args });
+        function showAdmin(unlocked) {
+            $('admin-lock-screen').classList.toggle('hidden', unlocked);
+            $('admin-dashboard').classList.toggle('hidden', !unlocked);
+        }
+        function adminFail(r) {
+            if (r.error === 'admin') { session.set('admin', null); adminData = null; stopQRScanner(); showAdmin(false); }
+            fail(r);
+        }
+        async function openAdmin() {
+            if (!session.get('admin')) return showAdmin(false);
+            if (await refreshAdmin()) {
+                showAdmin(true);
+                $('set-date').value = info.event_date; $('set-venue').value = info.venue; $('set-open').checked = info.registration_open;
+            }
+        }
+        async function refreshAdmin() {
+            const r = await adminCall('admin_data');
+            if (!r.ok) { adminFail(r); return false; }
+            adminData = r; renderAdminDashboard(); return true;
+        }
+        // Saves an admin change, then reloads what everyone sees
+        async function adminSave(fn, args, message) {
+            const r = await adminCall(fn, args);
+            if (!r.ok) { adminFail(r); return false; }
+            await loadInfo(); await refreshAdmin(); showToast(message); return true;
+        }
+
+        onSubmit('admin-pin-form', async form => {
+            const r = await call('admin_login', { p_password: $('admin-pin-input').value });
+            form.reset();
+            if (!r.ok) return fail(r);
+            session.set('admin', r.token);
+            await openAdmin();
+            showToast('Admin Panel Unlocked.');
+        });
+
+        async function lockAdminPanel() {
+            const token = session.get('admin');
+            session.set('admin', null); adminData = null;
+            stopQRScanner(); showAdmin(false);
+            await call('logout', { p_token: token });
+        }
+
+        async function markAttendance(code) {
+            const box = $('attendance-result-box');
+            const r = await adminCall('admin_mark', { p_code: code });
+            if (!r.ok) {
+                if (r.error === 'admin') return adminFail(r);
+                box.className = 'p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-sm';
+                box.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> ${esc(ERRORS[r.error] || ERRORS.network)} <strong>Attendance not marked.</strong>`;
+                return fail(r);
+            }
+            const p = r.participant, i = adminData.participants.findIndex(x => x.reg_id === p.reg_id);
+            if (i < 0) adminData.participants.unshift(p); else adminData.participants[i] = p;
+            adminData.counts = r.counts;
+            const who = `<strong>${esc(p.name)}</strong> (${esc(p.reg_id)}), ${esc(p.office)}`;
+            if (r.already) {
+                box.className = 'p-4 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 text-sm';
+                box.innerHTML = `<i class="fa-solid fa-clock-rotate-left text-amber-600 mr-1.5"></i> ${who}: <strong>ALREADY MARKED</strong> at ${time(p.present_at)}.`;
+                showToast(`${p.name} was already marked at ${time(p.present_at)}.`, 'info');
+            } else {
+                box.className = 'p-4 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-sm';
+                box.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i> ${who}: marked <strong>PRESENT</strong> at ${time(p.present_at)}.`;
+                showToast(`Attendance marked for ${p.name}!`);
+            }
+            if (navigator.vibrate) navigator.vibrate(r.already ? [80, 60, 80] : 120);
+            renderStats(); renderParticipants();
+        }
+        onSubmit('manual-attendance-form', async form => { const id = val('manual-id-input'); form.reset(); await markAttendance(id); });
+
+        const toggleQRScanner = () => isScannerRunning ? stopQRScanner() : startQRScanner();
+        const SCANNER_HINT = $('qr-reader').innerHTML;
+
+        async function startQRScanner() {
+            const btn = $('toggle-scanner-btn'), status = $('scanner-status');
+            if (typeof Html5Qrcode === 'undefined') {
+                status.textContent = 'QR Scanner library failed to load. Use Manual ID Entry.';
+                return;
+            }
+            btn.disabled = true;
+            let last = '', seen = 0, busy = false;
+            try {
+                $('qr-reader').innerHTML = '';
+                qrScannerInstance = new Html5Qrcode('qr-reader');
+                await qrScannerInstance.start(
+                    { facingMode: 'environment' },
+                    { fps: 10, qrbox: (w, h) => { const s = Math.max(50, Math.floor(Math.min(w, h) * 0.8)); return { width: s, height: s }; } },
+                    async text => {
+                        // The camera stays on; the same card is ignored until it has been away for 4 seconds
+                        const repeat = text === last && Date.now() - seen < 4000;
+                        if (busy) return;
+                        last = text; seen = Date.now();
+                        if (repeat) return;
+                        busy = true;
+                        try { await markAttendance(text); } finally { busy = false; seen = Date.now(); }
+                    },
+                    () => {}
+                );
+                isScannerRunning = true;
+                btn.textContent = 'Stop Camera';
+                btn.classList.replace('bg-teal-600', 'bg-rose-600');
+                status.textContent = 'Point the camera at a Digital ID. Keep scanning one after another.';
+                if ($('tab-admin').classList.contains('hidden') || !session.get('admin')) await stopQRScanner();
+            } catch (err) {
+                $('qr-reader').innerHTML = SCANNER_HINT;
+                status.textContent = 'Camera unavailable or permission denied. Use Manual Attendance Entry.';
+                showToast('Could not access camera. Use Manual Entry.', 'error');
+            } finally { btn.disabled = false; }
+        }
+
+        async function stopQRScanner() {
+            const btn = $('toggle-scanner-btn');
+            if (!isScannerRunning) return;
+            isScannerRunning = false;
+            try { await qrScannerInstance.stop(); qrScannerInstance.clear(); } catch (_) {}
+            $('qr-reader').innerHTML = SCANNER_HINT;
+            btn.textContent = 'Start Camera';
+            btn.classList.replace('bg-rose-600', 'bg-teal-600');
+            $('scanner-status').textContent = '';
+        }
+
+        function renderStats() {
+            const c = adminData.counts;
+            $('stat-total').textContent = c.total;
+            $('stat-present').textContent = c.present;
+            $('stat-absent').textContent = c.total - c.present;
+        }
+        function filteredParticipants() {
+            const q = val('people-search').toLowerCase(), ev = $('people-event').value;
+            return adminData.participants.filter(p => (!ev || p.events.includes(ev)) && (!q || [p.name, p.reg_id, p.mobile, p.office].join(' ').toLowerCase().includes(q)));
+        }
+        function renderParticipants() {
+            const list = filteredParticipants(), max = 200;
+            $('people-count').textContent = `(${list.length}${list.length > max ? `, first ${max} shown` : ''})`;
+            const btn = (p, action, label, color) => `<button data-person="${esc(p.reg_id)}" data-action="${action}" class="px-3 py-1 rounded-lg ${color} text-xs font-semibold transition-colors">${label}</button>`;
+            const grey = 'bg-slate-100 hover:bg-slate-200 text-slate-700';
+            $('admin-participants-tbody').innerHTML = list.slice(0, max).map(p => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-5 py-3 font-mono font-bold text-xs text-slate-800 whitespace-nowrap">${esc(p.reg_id)}</td>
+                    <td class="px-5 py-3 font-semibold text-slate-900">${esc(p.name)}<br><span class="text-[11px] font-normal text-slate-500">${esc(p.mobile)}</span></td>
+                    <td class="px-5 py-3 text-xs text-slate-600">${esc(p.office)}<br><span class="text-[11px] text-slate-500">${esc(p.designation)}</span></td>
+                    <td class="px-5 py-3 text-xs text-slate-600">${p.events.length ? p.events.map(e => esc(evName(e))).join(', ') : '<span class="italic text-slate-400">None</span>'}</td>
+                    <td class="px-5 py-3 whitespace-nowrap">
+                        ${p.present_at
+                            ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold"><i class="fa-solid fa-check"></i> Present (${time(p.present_at)})</span>`
+                            : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Pending</span>`}
+                    </td>
+                    <td class="px-5 py-3 text-right whitespace-nowrap space-x-1">
+                        ${p.present_at ? btn(p, 'unmark', 'Undo', grey) : btn(p, 'mark', 'Mark Present', 'bg-slate-900 hover:bg-teal-600 text-white')}
+                        ${btn(p, 'reset_pin', 'New PIN', grey)}
+                        ${btn(p, 'delete', 'Delete', 'bg-rose-50 hover:bg-rose-100 text-rose-700')}
+                    </td>
+                </tr>
+            `).join('') || '<tr><td colspan="6" class="px-5 py-8 text-center text-sm text-slate-500">No participants found.</td></tr>';
+        }
+        $('people-search').addEventListener('input', renderParticipants);
+        $('people-event').addEventListener('change', renderParticipants);
+
+        $('admin-participants-tbody').addEventListener('click', async e => {
+            const b = e.target.closest('[data-person]');
+            if (!b || b.disabled) return;
+            const p = adminData.participants.find(x => x.reg_id === b.dataset.person), action = b.dataset.action;
+            const ask = { unmark: 'Undo this attendance?', reset_pin: 'Create a new PIN? The old one will stop working.', delete: 'Delete this registration? It cannot be recovered.' }[action];
+            if (ask && !confirm(`${p.name} (${p.reg_id})\n${ask}`)) return;
+            b.disabled = true;
+            if (action === 'mark') { await markAttendance(p.reg_id); b.disabled = false; return; }
+            const r = await adminCall('admin_participant', { p_reg_id: p.reg_id, p_action: action });
+            b.disabled = false;
+            if (!r.ok) return adminFail(r);
+            if (r.pin) alert(`${p.name} (${p.reg_id})\nNew PIN: ${r.pin}`);
+            await refreshAdmin();
+        });
+
+        function downloadCsv() {
+            const cell = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+            const rows = [['Registration ID', 'Name', 'Designation', 'Office', 'Mobile', 'Email', 'Events', 'Attendance'], ...filteredParticipants().map(p => [p.reg_id, p.name, p.designation, p.office, p.mobile, p.email, p.events.map(evName).join(', '), p.present_at ? new Date(p.present_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' }) : ''])];
+            saveFile(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }), `samanwayam-${$('people-event').value || 'all'}.csv`);
+        }
+
+        function renderAdminDashboard() {
+            const keep = (id, html) => { const v = $(id).value; $(id).innerHTML = html; if ([...$(id).options].some(o => o.value === v)) $(id).value = v; };
+            const options = info.events.map(ev => `<option value="${esc(ev.id)}">${esc(ev.en)} (${CATEGORY[ev.category]})</option>`).join('');
+            keep('people-event', '<option value="">All events</option>' + options);
+            keep('winner-event', options);
+            renderStats(); renderParticipants(); renderWinnerNames();
+
+            $('admin-winners-list').innerHTML = info.results.map(w => `
+                <div class="border border-slate-200 rounded-xl p-3 flex items-start justify-between gap-2 bg-slate-50">
+                    <div class="text-xs space-y-0.5">
+                        <p class="font-bold text-slate-900">${esc(evName(w.event_id))} <span class="text-slate-500 font-normal">(${CATEGORY[evCat(w.event_id)]})</span></p>
+                        <p class="text-slate-600">1st: ${esc(w.first)}</p>
+                    </div>
+                    <div class="flex shrink-0">
+                        <button data-winner="${esc(w.event_id)}" data-action="edit" class="text-teal-700 hover:text-teal-900 p-1" title="Edit Winner" aria-label="Edit Winner"><i class="fa-solid fa-pen"></i></button>
+                        <button data-winner="${esc(w.event_id)}" data-action="delete" class="text-rose-600 hover:text-rose-800 p-1" title="Delete Winner" aria-label="Delete Winner"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                </div>
+            `).join('');
+
+            $('admin-events-list').innerHTML = info.events.map(ev => `<button data-event="${esc(ev.id)}" aria-pressed="${ev.active}" title="${ev.active ? 'Click to hide' : 'Click to show'}" class="px-3 py-1 rounded-full border text-xs font-semibold ${ev.active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-300 text-slate-500 line-through'}">${esc(ev.en)}</button>`).join('');
+        }
+
+        // Suggest the names of people who applied for the chosen event
+        function renderWinnerNames() {
+            const ev = $('winner-event').value;
+            $('winner-names').innerHTML = adminData.participants.filter(p => p.events.includes(ev)).map(p => `<option value="${esc(`${p.name} (${p.office})`)}">`).join('');
+        }
+        function fillWinner() {
+            const w = info.results.find(x => x.event_id === $('winner-event').value) || {};
+            for (const k of ['first', 'second', 'third']) $('winner-' + k).value = w[k] || '';
+            renderWinnerNames();
+        }
+        $('winner-event').addEventListener('change', fillWinner);
+        $('admin-winners-list').addEventListener('click', async e => {
+            const b = e.target.closest('[data-winner]');
+            if (!b) return;
+            if (b.dataset.action === 'edit') { $('winner-event').value = b.dataset.winner; fillWinner(); $('winner-first').focus(); return; }
+            if (confirm(`Remove the ${evName(b.dataset.winner)} result?`)) await adminSave('admin_result', { p_event: b.dataset.winner, p_first: '', p_second: '', p_third: '' }, 'Winner entry removed.');
+        });
+        onSubmit('add-winner-form', async form => {
+            const ev = $('winner-event').value;
+            if (await adminSave('admin_result', { p_event: ev, p_first: val('winner-first'), p_second: val('winner-second'), p_third: val('winner-third') }, `Published winners for ${evName(ev)}!`)) { form.reset(); fillWinner(); }
+        });
+        onSubmit('settings-form', () => adminSave('admin_settings', { p_event_date: val('set-date'), p_venue: val('set-venue'), p_open: $('set-open').checked }, 'Settings saved.'));
+        onSubmit('add-event-form', async form => {
+            if (await adminSave('admin_event', { p_id: null, p_ml: val('ev-ml'), p_en: val('ev-en'), p_category: $('ev-cat').value, p_active: true }, 'Event added.')) form.reset();
+        });
+        $('admin-events-list').addEventListener('click', e => {
+            const b = e.target.closest('[data-event]');
+            if (b) adminSave('admin_event', { p_id: b.dataset.event, p_ml: null, p_en: null, p_category: null, p_active: !evOf(b.dataset.event).active }, 'Event list updated.');
+        });
+
+        // ---------- Initialize App ----------
+        window.addEventListener('DOMContentLoaded', async () => {
+            document.querySelectorAll('[data-trial]').forEach(el => el.classList.toggle('hidden', LIVE));
+            $('fest-card').classList.toggle('hidden', !LIVE);
+            switchTab('home');
+            await Promise.all([loadInfo(), refreshMe()]);
+            renderEventsTab(); renderWinnersBoard(); renderDigitalIdTab();
+        });
+    </script>
+</body>
+</html>
